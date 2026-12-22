@@ -152,6 +152,13 @@ for the 60 days to October 19 2026, the 10:15 AM opening-range scan, Yahoo's
 TSLA headlines that morning, the House Clerk's 2026 index, real PTR text and
 real XBRL facts. They reproduce every number in the example above.
 
+## The trading brain (optional)
+
+`trading-system/` is a central context layer above the eleven skills: trading
+rules, a 14-stage validation pipeline, risk procedures, strategy evidence
+labels, persistent memory and a preflight check for your personal limits. It
+changes no skill. Start with `trading-system/README.md`.
+
 ## Fine print
 
 **Not financial advice.** This is software that reads public data and does
