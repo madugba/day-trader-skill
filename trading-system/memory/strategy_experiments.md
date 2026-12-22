@@ -21,8 +21,8 @@ A strategy may move UNVALIDATED to EVIDENCE-SUPPORTED only if all hold:
 5. Positive expectancy, with the uncertainty (confidence interval or a
    bootstrap range) reported; if the interval includes zero, say so and
    do not promote.
-6. Results stable across at least two market regimes (or a statement that
-   they are not).
+6. Results stable across at least two market regimes (instability blocks
+   promotion).
 7. No look-ahead, survivorship, or data-snooping problems found (list what
    was checked).
 

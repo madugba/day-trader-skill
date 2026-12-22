@@ -361,6 +361,10 @@ class Preflight(unittest.TestCase):
             r = subprocess.run(["python3", script, "--config", cfgp, "--profile", prof, "--json"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertTrue(json.loads(r.stdout)["ready"])
+            with open(cfgp, "w") as fh:
+                fh.write("null")
+            r = subprocess.run(["python3", script, "--config", cfgp, "--profile", prof], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout)
         finally:
             shutil.rmtree(d)
 

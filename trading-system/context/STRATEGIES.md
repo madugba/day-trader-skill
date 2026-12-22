@@ -199,7 +199,7 @@ A strategy moves from UNVALIDATED to EVIDENCE-SUPPORTED only when its record
 shows, after costs and slippage: a pre-registered definition, a sample of at
 least 100 trades or simulated trades (not 30), an out-of-sample portion that
 was not used to tune the rules, positive expectancy with a confidence
-interval that does not include zero or a clear statement that it does, and
+interval that excludes zero, and
 stability across at least two market regimes. ESTABLISHED additionally
 requires the user's own recorded paper or live trades to agree.
 

@@ -179,12 +179,13 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     errors, warnings, info = [], [], []
-    cfg = None
+    cfg, cfg_ok = None, False
     if not os.path.exists(a.config):
         errors.append("%s does not exist: copy config/trader.config.template.json to it and fill it in with the user" % a.config)
     else:
         try:
             cfg = read_json(a.config)
+            cfg_ok = True
         except (OSError, ValueError) as e:
             errors.append("%s could not be read: %s" % (a.config, e))
     status, flags = None, {}
@@ -192,7 +193,7 @@ def main(argv=None):
         errors.append("%s does not exist" % a.profile)
     else:
         status, flags = profile_flags(a.profile)
-    if cfg is not None:
+    if cfg_ok:
         e, w, i = check(cfg, status, flags)
         errors += e
         warnings += w

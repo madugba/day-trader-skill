@@ -21,8 +21,9 @@ live are reported separately.
   (a negative number).
 - Profit factor = gross profit / gross loss (absolute). Undefined with no
   losers.
-- Expectancy (per trade) = win rate x average winner + (1 - win rate) x
-  average loser. Also reported in R using planned risk per trade.
+- Expectancy (per trade) = total P&L / number of closed trades (break-even
+  trades count in the denominator). Also reported in R using planned risk
+  per trade.
 - Maximum drawdown = largest peak-to-trough fall of the cumulative P&L
   series, in currency and as a percent of the starting budget.
 - Costs: P&L is stated net of commissions and fees where known; otherwise say

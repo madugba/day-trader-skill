@@ -36,7 +36,7 @@ for s in $SKILLS; do
     echo "linked .claude/skills/$s"
   else
     cp -R "$REPO/$s" "$dest"
-    echo "copied .claude/skills/$s (links not available; re-run after updating the repository to refresh)"
+    echo "copied .claude/skills/$s (links not available; to refresh after updating the repository, move that folder away and re-run)"
   fi
 done
 
@@ -49,4 +49,4 @@ fi
 
 echo
 echo "Next: run  cd '$ROOT' && python3 scripts/preflight.py"
-echo "Paper trading stays on. Nothing was placed and no broker was contacted."
+echo "Existing configuration is left unchanged; a new template defaults to paper trading. Setup placed no order and contacted no broker."

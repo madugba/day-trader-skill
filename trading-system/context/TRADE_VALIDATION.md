@@ -152,7 +152,10 @@ folder, so the skills read and write `trader/` here.
 
 - **Skill:** `/trader-broker`: `ticket.py show`, then ask for a yes for ONE
   order, then `ticket.py approve --index N --reply "<their exact words>"`.
-- **Validation:** the tool prints "Recorded your yes". A reply such as
+- **Validation:** compare the reply with the displayed order yourself (the
+  parser checks other symbols only against the current batch, so "yes AAPL"
+  on a lone TSLA order can still print "Recorded your yes"; do not treat it
+  as approval). Then the tool prints "Recorded your yes". A reply such as
   "sure", "yes to all", or a yes naming another symbol is not recorded.
 - **Failure:** no yes, an ambiguous yes, a different order. No execution.
 - A background, scheduled, or looped task can never reach this stage's

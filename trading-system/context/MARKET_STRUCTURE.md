@@ -25,7 +25,7 @@ stated. ET means EST (UTC-5) in winter and EDT (UTC-4) in summer.
 | After-hours | 16:00 to 20:00 | Extended-hours. Earnings reports often drop at 16:00 or after. | Overnight gap risk begins here for anything held. |
 
 The regular session is 9:30 to 16:00 ET. Early closes at 13:00 ET (day after
-Thanksgiving, Christmas Eve in some years) shift every time limit earlier;
+Thanksgiving, Christmas Eve in some years) move the later entry cutoff and the flat-by time earlier (the earliest-entry time stays 09:45);
 the tools handle 2026 and 2027 only (see SKILL_COORDINATION.md).
 
 ## Time zones and conversion
