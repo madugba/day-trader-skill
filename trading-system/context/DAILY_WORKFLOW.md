@@ -51,7 +51,7 @@ Target: finished by 9:15 ET so nothing is rushed at the open.
 
 - [ ] **Do not enter before 9:45 or after the cutoff** (config; the tools
       enforce the window for entries).
-- [ ] **After 9:50:** `/trader-scanner orb` (the classic read is at 10:15).
+- [ ] **After 9:50:** `/trader-scanner orb` with the user's chosen `--min-volume` (its default is no minimum) (the classic read is at 10:15).
 - [ ] **Monitor the watchlist:** `/trader-entry watchlist` or `check` per
       ticker; on a `/loop` only for checking, never for placing orders.
 - [ ] **Evaluate setups** against STRATEGIES.md. Write the thesis and

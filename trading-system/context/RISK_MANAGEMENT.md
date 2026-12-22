@@ -169,7 +169,9 @@ treat any halt as an unquantified risk.
 - Market orders and stop orders fill at what the market gives. Wide spreads
   and thin books increase slippage.
 - Liquidity filters: the scanner's `--min-price` and `--min-volume`
-  options. Defaults (5 and 1,000,000) are conventions, not the user's
+  options. The daily scan defaults to 5 and 1,000,000; the ORB scan
+  defaults to no volume minimum, so pass `--min-volume` explicitly there.
+  Defaults are conventions, not the user's
   preferences; `<<SET: minimum price and volume>>` in USER_PROFILE.md.
 - Backtests and simulations that ignore slippage and fees overstate results.
   Claude states the cost assumptions of anything it quotes. The Time

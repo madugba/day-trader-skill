@@ -19,6 +19,7 @@ Standard library only, Python 3.8 or newer.
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -54,7 +55,7 @@ def read_json(path):
 
 
 def is_number(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
 def minutes(hhmm):
