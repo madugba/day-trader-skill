@@ -23,7 +23,8 @@ already read this session only if they have changed.
 | Then run | `python3 scripts/preflight.py`. If it fails, tell the user what is missing and stop. Do not run budget, risk, or broker skills while it fails. |
 | Analysing or proposing any trade | `context/TRADE_VALIDATION.md`, `context/RISK_MANAGEMENT.md`, `context/STRATEGIES.md`, `context/SKILL_COORDINATION.md` |
 | Market, session, or timing questions | `context/MARKET_STRUCTURE.md` (US hours, time zones) |
-| Indicators, levels, charts | `context/TECHNICAL_ANALYSIS.md` |
+| Indicators, levels, charts | `context/TECHNICAL_ANALYSIS.md`, `context/INDICATOR_TOOLKIT.md` (run `scripts/indicators.py`), `context/METHODS_CATALOG.md` |
+| Confidence in a trade idea | `context/CONFLUENCE_SCORING.md`, `python3 scripts/scorecard.py`, `research/KNOWLEDGE_SOURCES.md` |
 | Daily routine, "what should I do today" | `context/DAILY_WORKFLOW.md`, `context/MARKET_AWARENESS.md` (proposed timeline, nothing scheduled) |
 | After a trade or a day | `memory/README.md` (update protocol), then the memory files it names |
 | Behaviour, tilt, or discipline issues | `context/PSYCHOLOGY.md` |

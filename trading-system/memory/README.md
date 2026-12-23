@@ -20,6 +20,7 @@ override `context/`.
 | `market_observations.md` | dated observations of regimes and behaviour | the day's notes |
 | `strategy_experiments.md` | registered hypotheses and results | research, simulations |
 | `decision_history.md` | changes to rules, settings, strategy status | any change |
+| `method_scorecard.csv` | one row per closed trade and analysis method: its vote and the outcome; summarised by `scripts/scorecard.py` | the journal, at review time |
 
 ## Rules for memory
 

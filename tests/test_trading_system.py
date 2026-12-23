@@ -8,6 +8,7 @@ script's refusals, and that setup.sh never overwrites existing data.
 import importlib.util
 import json
 import os
+import sys
 import re
 import shutil
 import subprocess
@@ -31,6 +32,15 @@ SKILLS = ["trader-scanner", "trader-news", "trader-entry", "trader-exit", "trade
 def read(*parts):
     with open(os.path.join(TS, *parts), encoding="utf-8") as fh:
         return fh.read()
+
+
+def load_script(name, modname):
+    path = os.path.join(TS, "scripts", name)
+    spec = importlib.util.spec_from_file_location(modname, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[modname] = mod
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def load_preflight():
@@ -416,7 +426,8 @@ class Setup(unittest.TestCase):
 class KnowledgeLayer(unittest.TestCase):
     DOCS = ("NYSE_DESK_PERSONA", "ORDER_FLOW_AND_ORDER_TYPES", "MARKET_PLAYBOOKS",
             "FUNDAMENTALS_NEWS_MACRO", "ANALYSIS_ANY_DATA", "TRADE_PLAN_WORKFLOW",
-            "CAPITAL_AND_GROWTH", "MARKET_AWARENESS")
+            "CAPITAL_AND_GROWTH", "MARKET_AWARENESS", "METHODS_CATALOG",
+            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT")
 
     def test_docs_exist_with_front_matter_and_are_referenced(self):
         claude = read("CLAUDE.md")
@@ -427,6 +438,8 @@ class KnowledgeLayer(unittest.TestCase):
             self.assertIn("context/%s.md" % name, claude, name)
         self.assertTrue(os.path.isfile(os.path.join(TS, "research", "tooling", "TOOL_SHORTLIST.md")))
         self.assertIn("research/tooling/TOOL_SHORTLIST.md", claude)
+        self.assertIn("research/KNOWLEDGE_SOURCES.md", claude)
+        self.assertTrue(os.path.isfile(os.path.join(TS, "research", "KNOWLEDGE_SOURCES.md")))
 
     def test_playbooks_cover_each_market(self):
         text = read("context", "MARKET_PLAYBOOKS.md")
@@ -449,6 +462,110 @@ class KnowledgeLayer(unittest.TestCase):
         text = read("context", "MARKET_AWARENESS.md")
         self.assertIn("nothing is scheduled", text)
         self.assertIn("Until a yes, none exist", text)
+
+
+class IndicatorsAndScorecard(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ind = load_script("indicators.py", "ts_indicators")
+        cls.sc = load_script("scorecard.py", "ts_scorecard")
+
+    def close(self, a, b, tol=1e-9):
+        self.assertIsNotNone(a)
+        self.assertAlmostEqual(a, b, delta=tol)
+
+    def test_ema_and_sma_on_a_line(self):
+        xs = [float(i) for i in range(1, 11)]
+        self.assertEqual(self.ind.sma(xs, 3)[2], 2.0)
+        e = self.ind.ema(xs, 3)
+        self.assertIsNone(e[1])
+        self.close(e[2], 2.0)
+        self.close(e[3], 3.0)   # alpha 0.5: 0.5*4 + 0.5*2
+        self.close(e[-1], 9.0)  # a line lags by (n-1)/2 = 1
+
+    def test_rsi_extremes_and_flat(self):
+        up = [float(i) for i in range(30)]
+        self.close(self.ind.rsi(up)[-1], 100.0)
+        down = [30.0 - i for i in range(30)]
+        self.close(self.ind.rsi(down)[-1], 0.0)
+        self.close(self.ind.rsi([5.0] * 30)[-1], 50.0)
+        self.assertIsNone(self.ind.rsi([1.0] * 5)[-1])
+
+    def test_macd_of_a_constant_is_zero(self):
+        line, sig, hist = self.ind.macd([10.0] * 60)
+        self.close(line[-1], 0.0)
+        self.close(sig[-1], 0.0)
+        self.close(hist[-1], 0.0)
+
+    def test_atr_of_constant_range(self):
+        h, l, c = [11.0] * 30, [9.0] * 30, [10.0] * 30
+        self.close(self.ind.atr(h, l, c)[-1], 2.0)
+
+    def test_vwap_by_hand_and_reset(self):
+        h, l, c, v = [10, 12], [8, 10], [9, 11], [100, 300]
+        out = self.ind.vwap(h, l, c, v)
+        self.close(out[0], 9.0)
+        self.close(out[1], (9.0 * 100 + 11.0 * 300) / 400)
+        reset = self.ind.vwap(h, l, c, v, ["d1", "d2"])
+        self.close(reset[1], 11.0)
+
+    def test_bollinger_of_constant_collapses(self):
+        mid, up, lo = self.ind.bollinger([4.0] * 25)
+        self.close(mid[-1], 4.0)
+        self.close(up[-1], 4.0)
+        self.close(lo[-1], 4.0)
+
+    def test_fibonacci_levels(self):
+        f = self.ind.fibonacci(100.0, 200.0, "up")
+        self.close(f["retracements"][0.618], 138.2)
+        self.close(f["retracements"][0.5], 150.0)
+        self.close(f["extensions"][1.618], 261.8)
+        d = self.ind.fibonacci(100.0, 200.0, "down")
+        self.close(d["retracements"][0.618], 161.8)
+        self.close(d["extensions"][1.272], 72.8)
+        with self.assertRaises(ValueError):
+            self.ind.fibonacci(200.0, 100.0, "up")
+
+    def test_pivots_and_ichimoku(self):
+        p = self.ind.pivots(110.0, 90.0, 100.0)
+        self.close(p["P"], 100.0)
+        self.close(p["R1"], 110.0)
+        self.close(p["S1"], 90.0)
+        h = [float(10 + i) for i in range(60)]
+        l = [float(i) for i in range(60)]
+        ich = self.ind.ichimoku(h, l, h)
+        self.close(ich["tenkan"], (max(h[-9:]) + min(l[-9:])) / 2)
+        self.assertIsNotNone(ich["senkou_b"])
+
+    def test_volume_profile_point_of_control(self):
+        h = [10.5, 10.5, 20.5]
+        l = [9.5, 9.5, 19.5]
+        c = [10.0, 10.0, 20.0]
+        vp = self.ind.volume_profile(h, l, c, [100, 100, 10], bins=10)
+        self.assertLess(vp["poc"], 12)
+        self.assertLessEqual(vp["value_area_low"], vp["poc"])
+
+    def test_cli_rejects_bad_input(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as fh:
+            fh.write("time,open,high,low,close,volume\n2026-12-22T09:30,1,0,2,1,5\n")
+        try:
+            self.assertEqual(self.ind.main([fh.name]), 2)
+        finally:
+            os.unlink(fh.name)
+
+    def test_wilson_and_status_labels(self):
+        lo, hi = self.sc.wilson(5, 10)
+        self.assertLess(lo, 0.5)
+        self.assertGreater(hi, 0.5)
+        rows = [{"mode": "paper", "method": "vwap", "vote": "aligned", "outcome": "win", "r": 1.0}] * 3
+        s = self.sc.summarize(rows)
+        self.assertEqual(s[0]["status"], "too few to conclude")
+        self.close(s[0]["hit_rate"], 1.0)
+
+    def test_shipped_scorecard_is_empty_and_valid(self):
+        self.assertEqual(self.sc.load(self.sc.DEFAULT), [])
+        self.assertEqual(self.sc.main([]), 0)
 
 
 if __name__ == "__main__":
