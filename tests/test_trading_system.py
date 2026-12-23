@@ -427,7 +427,7 @@ class KnowledgeLayer(unittest.TestCase):
     DOCS = ("NYSE_DESK_PERSONA", "ORDER_FLOW_AND_ORDER_TYPES", "MARKET_PLAYBOOKS",
             "FUNDAMENTALS_NEWS_MACRO", "ANALYSIS_ANY_DATA", "TRADE_PLAN_WORKFLOW",
             "CAPITAL_AND_GROWTH", "MARKET_AWARENESS", "METHODS_CATALOG",
-            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT", "MULTI_TIMEFRAME", "FOREX_STARTER_PLAN", "DATA_FRESHNESS")
+            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT", "MULTI_TIMEFRAME", "FOREX_STARTER_PLAN", "DATA_FRESHNESS", "OPERATING_PARAMETERS")
 
     def test_docs_exist_with_front_matter_and_are_referenced(self):
         claude = read("CLAUDE.md")
@@ -487,6 +487,13 @@ class KnowledgeLayer(unittest.TestCase):
             self.assertIn(phrase, tv)
         self.assertIn("TRADINGVIEW.md", read("CLAUDE.md"))
         self.assertIn("TRADINGVIEW.md", read("context", "DATA_FRESHNESS.md"))
+
+    def test_operating_parameters_keep_live_and_loosening_with_the_user(self):
+        op = " ".join(read("context", "OPERATING_PARAMETERS.md").split())
+        for phrase in ("NOT active", "Moving from demo to live money", "Loosening any limit",
+                       "No scheduled task exists", "Daily profit target", "Window A", "Window B"):
+            self.assertIn(phrase, op)
+        self.assertIn("OPERATING_PARAMETERS.md", read("CLAUDE.md"))
 
     def test_capital_doc_assumes_no_capital(self):
         text = read("context", "CAPITAL_AND_GROWTH.md")
@@ -661,6 +668,48 @@ class IndicatorsAndScorecard(unittest.TestCase):
         self.assertEqual(dc.main(["--market", "forex", "--pair", "EURUSD", "--source", "x",
                                   "--quote-time", "2026-12-23T09:31:07Z", "--now", "2026-12-23T09:31:12Z",
                                   "--bid", "1.1001", "--ask", "1.1002", "--typical-spread-pips", "0.8"]), 0)
+
+    def test_daystate_limits(self):
+        ds = load_script("daystate.py", "ts_daystate")
+        T = ds.parse_time
+        now = T("2026-12-23T13:00:00Z")  # Wednesday 14:00 Berlin
+
+        def row(opened, closed, r, pnl):
+            return {"opened": T(opened), "closed": T(closed) if closed else None, "r": r, "pnl": pnl}
+        win = row("2026-12-23T08:30:00Z", "2026-12-23T09:30:00Z", 2.0, 5.0)
+        loss = row("2026-12-23T09:40:00Z", "2026-12-23T10:30:00Z", -1.0, -2.5)
+        old = row("2026-12-21T08:30:00Z", "2026-12-21T09:30:00Z", -1.0, -2.5)
+        stops, info = ds.state([], now, 500)
+        self.assertEqual(stops, [])
+        stops, info = ds.state([old, win], now, 500)
+        self.assertEqual(stops, [])  # one trade today, +2R
+        self.assertEqual(info["trades_today"], 1)
+        stops, _ = ds.state([win, loss], now, 500)
+        self.assertTrue(any("trade cap" in s for s in stops))
+        big = row("2026-12-23T08:30:00Z", "2026-12-23T09:30:00Z", 3.0, 7.5)
+        stops, _ = ds.state([big], now, 500)
+        self.assertTrue(any("profit target" in s for s in stops))
+        l1 = row("2026-12-23T08:30:00Z", "2026-12-23T08:50:00Z", -1.0, -2.5)
+        l2 = row("2026-12-23T09:00:00Z", "2026-12-23T09:20:00Z", -1.0, -2.5)
+        stops, _ = ds.state([l1, l2], now, 500)
+        self.assertTrue(any("in a row" in s for s in stops))
+        # open risk plus a new trade must fit inside the daily loss limit
+        l3 = row("2026-12-23T08:30:00Z", "2026-12-23T08:50:00Z", -1.0, -2.5)
+        open1 = row("2026-12-23T09:00:00Z", None, None, None)
+        stops, info = ds.state([l3, open1], now, 500, new_risk_r=1.5)
+        self.assertTrue(any("worst case" in s for s in stops))
+        # drawdown from peak
+        dd = row("2026-12-21T08:30:00Z", "2026-12-21T09:30:00Z", -1.0, -60.0)
+        stops, _ = ds.state([dd], now, 500)
+        self.assertTrue(any("drawdown" in s for s in stops))
+        # Berlin midnight: 23:30 UTC on the 22nd is already the 23rd in Berlin
+        late = row("2026-12-22T22:30:00Z", "2026-12-22T23:30:00Z", 3.0, 7.5)
+        stops, _ = ds.state([late], now, 500)
+        self.assertTrue(any("profit target" in s for s in stops))
+        # shipped log is header only and valid
+        self.assertEqual(ds.load(ds.DEFAULT_LOG), [])
+        self.assertEqual(ds.main(["--now", "2026-12-23T13:00:00Z"]), 0)
+        self.assertEqual(ds.main(["--balance", "0"]), 2)
 
     def test_cli_rejects_bad_input(self):
         import tempfile
