@@ -107,6 +107,9 @@ Tickmill accept Nigeria residents through their international entities. Check
 OANDA's eligibility page. Prefer the one that also offers cTrader, so the
 official cTrader MCP is a fallback.
 
+See `BROKER_CONNECTABILITY.md` for which of these brokers Claude can connect to
+and what it could do through each bridge.
+
 ## Recommendation
 
 1. **Use the case that matches where he actually lives.** The profile says

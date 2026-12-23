@@ -503,6 +503,12 @@ class KnowledgeLayer(unittest.TestCase):
             self.assertIn(phrase, b)
         self.assertIn("BROKER_SELECTION.md", read("CLAUDE.md"))
 
+    def test_broker_connectability_keeps_confirmation_and_unverified(self):
+        b = " ".join(read("research", "brokers", "BROKER_CONNECTABILITY.md").split())
+        for phrase in ("UNVERIFIED", "Manual confirmation stays on", "never set to always allow",
+                       "Germany resident", "does not go live"):
+            self.assertIn(phrase, b)
+
     def test_capital_doc_assumes_no_capital(self):
         text = read("context", "CAPITAL_AND_GROWTH.md")
         self.assertIn("Nothing here supplies", text)
