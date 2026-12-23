@@ -413,5 +413,43 @@ class Setup(unittest.TestCase):
         self.assertNotRegex(code, r"\brm\b|\bunlink\b|curl|wget|ALPACA|place_stock_order")
 
 
+class KnowledgeLayer(unittest.TestCase):
+    DOCS = ("NYSE_DESK_PERSONA", "ORDER_FLOW_AND_ORDER_TYPES", "MARKET_PLAYBOOKS",
+            "FUNDAMENTALS_NEWS_MACRO", "ANALYSIS_ANY_DATA", "TRADE_PLAN_WORKFLOW",
+            "CAPITAL_AND_GROWTH", "MARKET_AWARENESS")
+
+    def test_docs_exist_with_front_matter_and_are_referenced(self):
+        claude = read("CLAUDE.md")
+        for name in self.DOCS:
+            text = read("context", name + ".md")
+            self.assertTrue(text.startswith("---\nname: " + name), name)
+            self.assertLess(len(text), 24000, name)
+            self.assertIn("context/%s.md" % name, claude, name)
+        self.assertTrue(os.path.isfile(os.path.join(TS, "research", "tooling", "TOOL_SHORTLIST.md")))
+        self.assertIn("research/tooling/TOOL_SHORTLIST.md", claude)
+
+    def test_playbooks_cover_each_market(self):
+        text = read("context", "MARKET_PLAYBOOKS.md")
+        for word in ("US equities", "Forex", "Crypto", "Futures", "Options"):
+            self.assertIn(word, text)
+
+    def test_ownership_keeps_the_approval_gates(self):
+        text = " ".join(read("context", "TRADE_PLAN_WORKFLOW.md").split())
+        self.assertIn("without the user's yes", text)
+        self.assertIn("never from a scheduled task", text)
+        self.assertIn("paper unless the user has enabled live", text)
+        self.assertIn("does not invent dollar size", text)
+
+    def test_capital_doc_assumes_no_capital(self):
+        text = read("context", "CAPITAL_AND_GROWTH.md")
+        self.assertIn("Nothing here supplies", text)
+        self.assertIn("not the user's", text)
+
+    def test_awareness_routine_is_only_a_proposal(self):
+        text = read("context", "MARKET_AWARENESS.md")
+        self.assertIn("nothing is scheduled", text)
+        self.assertIn("Until a yes, none exist", text)
+
+
 if __name__ == "__main__":
     unittest.main()
