@@ -427,7 +427,7 @@ class KnowledgeLayer(unittest.TestCase):
     DOCS = ("NYSE_DESK_PERSONA", "ORDER_FLOW_AND_ORDER_TYPES", "MARKET_PLAYBOOKS",
             "FUNDAMENTALS_NEWS_MACRO", "ANALYSIS_ANY_DATA", "TRADE_PLAN_WORKFLOW",
             "CAPITAL_AND_GROWTH", "MARKET_AWARENESS", "METHODS_CATALOG",
-            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT")
+            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT", "MULTI_TIMEFRAME")
 
     def test_docs_exist_with_front_matter_and_are_referenced(self):
         claude = read("CLAUDE.md")
@@ -452,6 +452,13 @@ class KnowledgeLayer(unittest.TestCase):
         self.assertIn("never from a scheduled task", text)
         self.assertIn("paper unless the user has enabled live", text)
         self.assertIn("does not invent dollar size", text)
+
+    def test_plan_requires_timeframe_alignment(self):
+        wf = " ".join(read("context", "TRADE_PLAN_WORKFLOW.md").split())
+        self.assertIn("alignment gate", wf)
+        mtf = " ".join(read("context", "MULTI_TIMEFRAME.md").split())
+        for word in ("MEASURED", "PROXY", "NOT AVAILABLE", "WAIT or NO TRADE", "not a forecast"):
+            self.assertIn(word, mtf)
 
     def test_capital_doc_assumes_no_capital(self):
         text = read("context", "CAPITAL_AND_GROWTH.md")
@@ -544,6 +551,26 @@ class IndicatorsAndScorecard(unittest.TestCase):
         vp = self.ind.volume_profile(h, l, c, [100, 100, 10], bins=10)
         self.assertLess(vp["poc"], 12)
         self.assertLessEqual(vp["value_area_low"], vp["poc"])
+
+    def test_pressure_resample_and_range(self):
+        # a bar closing on its high with volume is buying pressure by proxy
+        p = self.ind.pressure([10.0], [11.0], [9.0], [11.0], [100.0])
+        self.close(p["clv_delta"], 100.0)
+        self.close(p["tick_delta"], 100.0)
+        q = self.ind.pressure([10.0], [11.0], [9.0], [9.0], [100.0])
+        self.close(q["clv_delta"], -100.0)
+        self.assertIn("proxy", p["kind"])
+        bars = {"time": list("abcdefg"), "open": [1, 2, 3, 4, 5, 6, 7], "high": [2, 3, 4, 5, 6, 7, 8],
+                "low": [0, 1, 2, 3, 4, 5, 6], "close": [1, 2, 3, 4, 5, 6, 7], "volume": [1] * 7}
+        r = self.ind.resample(bars, 3)
+        self.assertEqual(len(r["close"]), 2)  # the trailing partial group is dropped
+        self.assertEqual((r["open"][0], r["high"][0], r["low"][0], r["close"][0], r["volume"][0]), (1, 4, 0, 3, 3))
+        self.assertEqual((r["open"][1], r["close"][1]), (4, 6))
+        self.assertIsNone(self.ind.expected_range([1.0, 1.0], 4))
+        e = self.ind.expected_range([100.0, 101.0, 100.0, 101.0, 100.0], 4)
+        self.assertLess(e["low"], 100.0)
+        self.assertGreater(e["high"], 100.0)
+        self.close(e["high"] - 100.0, 100.0 - e["low"])
 
     def test_cli_rejects_bad_input(self):
         import tempfile

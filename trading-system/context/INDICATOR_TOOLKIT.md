@@ -30,6 +30,8 @@ indicator without enough bars.
 | Ichimoku (9, 26, 52) | tenkan, kijun, senkou A and B raw values, chikou | midpoints of the highest high and lowest low over each window. Cloud is plotted 26 bars ahead on charts |
 | Pivot points | in code (`pivots`) | classic: P=(H+L+C)/3, R1=2P-L, S1=2P-H, R2=P+(H-L), S2=P-(H-L) from the prior period |
 | Fibonacci | retracements 0.236 to 0.786 and extensions 1.0 to 2.0 for a swing | up swing: level = high - r x (high - low). Extension e = low + e x (high - low). Mirrored for a down swing |
+| Pressure proxies | cumulative close-location delta and tick-rule delta, as bar-level proxies | Not true order flow: see MULTI_TIMEFRAME.md |
+| Resample and horizon | `--resample K` builds a higher timeframe from K-bar groups, `--horizon N` prints a volatility-scaled 1-sigma range | Scale only, no direction |
 | Volume profile | point of control and 70% value area | bar volume assigned to the bin of its typical price: an approximation, not tick data |
 
 Fibonacci: the script picks the swing from the last N bars. The persona must

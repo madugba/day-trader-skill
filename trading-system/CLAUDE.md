@@ -24,6 +24,7 @@ already read this session only if they have changed.
 | Analysing or proposing any trade | `context/TRADE_VALIDATION.md`, `context/RISK_MANAGEMENT.md`, `context/STRATEGIES.md`, `context/SKILL_COORDINATION.md` |
 | Market, session, or timing questions | `context/MARKET_STRUCTURE.md` (US hours, time zones) |
 | Indicators, levels, charts | `context/TECHNICAL_ANALYSIS.md`, `context/INDICATOR_TOOLKIT.md` (run `scripts/indicators.py`), `context/METHODS_CATALOG.md` |
+| Timeframes, buy and sell pressure, projecting the next hours or days | `context/MULTI_TIMEFRAME.md` |
 | Confidence in a trade idea | `context/CONFLUENCE_SCORING.md`, `python3 scripts/scorecard.py`, `research/KNOWLEDGE_SOURCES.md` |
 | Daily routine, "what should I do today" | `context/DAILY_WORKFLOW.md`, `context/MARKET_AWARENESS.md` (proposed timeline, nothing scheduled) |
 | After a trade or a day | `memory/README.md` (update protocol), then the memory files it names |

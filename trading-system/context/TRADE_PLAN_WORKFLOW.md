@@ -37,7 +37,7 @@ If the limits are not set, Claude can still research, rank candidates and
 write a plan in R multiples and percentages. It does not invent dollar size.
 It asks for the limits.
 
-## The ten steps
+## The eleven steps
 
 1. **Regime.** Index and futures, rates, dollar, volatility, sector, session
    clock, scheduled events today (FUNDAMENTALS_NEWS_MACRO.md). Decide: trade
@@ -48,24 +48,28 @@ It asks for the limits.
    inside the holding window, thin liquidity, or wide spread.
 3. **Pick.** Rank by catalyst quality, relative volume, clean structure
    and reward to risk. Choose one, or none. State why the runner-up lost.
-4. **Thesis and invalidation.** One sentence each, with prices.
-5. **Entry plan.** `/trader-entry`: the trigger, the confirmation, the
+4. **Timeframes and alignment.** Choose the trade timeframe, read the higher
+   timeframes for bias and levels, and the lower ones for the trigger and the
+   buy and sell pressure, as in MULTI_TIMEFRAME.md. A plan that fails the
+   alignment gate is WAIT or NO TRADE. Score the methods (CONFLUENCE_SCORING.md).
+5. **Thesis and invalidation.** One sentence each, with prices.
+6. **Entry plan.** `/trader-entry`: the trigger, the confirmation, the
    earliest and latest time, and what would cancel it. Use limit orders.
    Chasing is cancelled by rule: if price runs past the plan, the trade is
    missed, not chased.
-6. **Exit plan.** `/trader-exit`: stop at the invalidation, targets at real
+7. **Exit plan.** `/trader-exit`: stop at the invalidation, targets at real
    levels, time stop, flat-by time. The stop never moves further away.
-7. **Risk analysis (owned).** Size from the stop: shares = risk dollars per
+8. **Risk analysis (owned).** Size from the stop: shares = risk dollars per
    trade divided by stop distance. Then check, in order: risk per trade,
    daily loss remaining, trades left today, position size cap, cash buffer,
    reward to risk at or above the minimum, spread and slippage cost,
    gap risk if held, correlation with open trades. Quote planned loss,
    potential real loss (stop slippage) and what the daily loss would be
    if it loses.
-8. **Historical context.** `/trader-timemachine` as evidence of how the
+9. **Historical context.** `/trader-timemachine` as evidence of how the
    idea behaved, never as a forecast. Quote its limits.
-9. **Gate.** `/trader-budget` then `/trader-risk`. A BLOCK is final.
-10. **Present and wait.** Give the plan card below. The user decides. If yes,
+10. **Gate.** `/trader-budget` then `/trader-risk`. A BLOCK is final.
+11. **Present and wait.** Give the plan card below. The user decides. If yes,
     the broker tool's own approval card is the third gate.
 
 ## Plan card (always this shape)
@@ -73,6 +77,9 @@ It asks for the limits.
 ```
 Verdict: TRADE / NO TRADE / WAIT FOR TRIGGER
 Market and instrument, mode (paper or live), time and data sources
+Timeframes: trade / higher / lower. Bias and map. Alignment gate: PASS or FAIL per check
+Pressure evidence (MEASURED / PROXY / NOT AVAILABLE). Projection: range and scenarios
+Confluence vote table, score, vetoes, tracked record line
 Thesis, invalidation
 Trigger: price, confirmation, window     Cancel if:
 Entry type and limit price

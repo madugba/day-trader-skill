@@ -237,6 +237,67 @@ def ichimoku(highs, lows, closes, tenkan=9, kijun=26, senkou_b=52):
     return {"tenkan": t, "kijun": k, "senkou_a": a, "senkou_b": b, "chikou": closes[-1]}
 
 
+def pressure(opens, highs, lows, closes, volumes):
+    """Buy versus sell pressure PROXIES from bar data. These are not true order
+    flow: real delta needs trade-by-trade data with the aggressor side.
+
+    clv_delta: each bar's volume times the close location value
+        ((close - low) - (high - close)) / (high - low), summed. Positive when
+        bars tend to close near their highs on volume.
+    tick_delta: volume signed by the close versus the previous close (the tick
+        rule at bar level), summed.
+    Both are cumulative over the bars given, so pass one session."""
+    clv = tick = 0.0
+    for i in range(len(closes)):
+        rng = highs[i] - lows[i]
+        if rng > 0:
+            clv += volumes[i] * ((closes[i] - lows[i]) - (highs[i] - closes[i])) / rng
+        prev = closes[i - 1] if i else opens[i]
+        tick += volumes[i] * ((closes[i] > prev) - (closes[i] < prev))
+    total = sum(volumes)
+    return {"clv_delta": clv, "tick_delta": tick, "volume": total,
+            "clv_delta_pct": None if total <= 0 else 100.0 * clv / total,
+            "kind": "proxy from bar data, not true order flow"}
+
+
+def resample(bars, k):
+    """Aggregate every k consecutive bars into one (open of first, max high,
+    min low, close of last, summed volume). A trailing partial group is
+    dropped so every output bar is complete. Bar count based: it assumes the
+    input has no missing bars."""
+    if k < 1:
+        raise ValueError("k must be at least 1")
+    out = {key: [] for key in bars}
+    for s in range(0, len(bars["close"]) - k + 1, k):
+        e = s + k
+        out["time"].append(bars["time"][s])
+        out["open"].append(bars["open"][s])
+        out["high"].append(max(bars["high"][s:e]))
+        out["low"].append(min(bars["low"][s:e]))
+        out["close"].append(bars["close"][e - 1])
+        out["volume"].append(sum(bars["volume"][s:e]))
+    return out
+
+
+def expected_range(closes, bars_ahead, sigmas=1.0):
+    """Volatility-scaled band: last close +/- sigmas x stdev(log returns) x
+    sqrt(bars_ahead) x last close. This scales risk with the square root of
+    time (random-walk assumption). It says how far price MAY move, not which
+    way. Real markets have fat tails and trends: treat as a rough scale."""
+    if len(closes) < 3 or bars_ahead < 1:
+        return None
+    rets = [math.log(closes[i] / closes[i - 1]) for i in range(1, len(closes))
+            if closes[i] > 0 and closes[i - 1] > 0]
+    if len(rets) < 2:
+        return None
+    m = sum(rets) / len(rets)
+    sd = math.sqrt(sum((r - m) ** 2 for r in rets) / (len(rets) - 1))
+    width = sigmas * sd * math.sqrt(bars_ahead) * closes[-1]
+    return {"low": closes[-1] - width, "high": closes[-1] + width,
+            "bars_ahead": bars_ahead, "sigmas": sigmas,
+            "note": "volatility scale only, no direction"}
+
+
 def read_bars(path):
     with open(path, newline="", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
@@ -265,7 +326,7 @@ def last(series):
     return series[-1] if series else None
 
 
-def report(bars, emas, smas, fib_window):
+def report(bars, emas, smas, fib_window, horizon=None):
     h, l, c, v = bars["high"], bars["low"], bars["close"], bars["volume"]
     days = [t[:10] if t else None for t in bars["time"]] if all(bars["time"]) else None
     mid, up, lo = bollinger(c)
@@ -283,6 +344,9 @@ def report(bars, emas, smas, fib_window):
     out["fibonacci_note"] = "swing chosen automatically from the last %d bars: confirm it on the chart" % min(fib_window, len(c))
     out["volume_profile"] = volume_profile(h, l, c, v)
     out["ichimoku"] = ichimoku(h, l, c)
+    out["pressure"] = pressure(bars["open"], h, l, c, v)
+    if horizon:
+        out["expected_range"] = expected_range(c, horizon)
     return out
 
 
@@ -292,12 +356,20 @@ def main(argv=None):
     ap.add_argument("--ema", default="9,21", help="comma-separated EMA periods")
     ap.add_argument("--sma", default="20,50", help="comma-separated SMA periods")
     ap.add_argument("--fib-window", type=int, default=60, help="bars used to pick the swing")
+    ap.add_argument("--resample", type=int, default=1,
+                    help="aggregate every K bars first (for a higher timeframe)")
+    ap.add_argument("--horizon", type=int, default=None,
+                    help="bars ahead for a volatility-scaled 1-sigma range")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     try:
         bars = read_bars(a.csv)
+        if a.resample > 1:
+            bars = resample(bars, a.resample)
+            if not bars["close"]:
+                raise ValueError("not enough bars to resample by %d" % a.resample)
         ints = lambda s: [int(x) for x in s.split(",") if x.strip()]
-        res = report(bars, ints(a.ema), ints(a.sma), a.fib_window)
+        res = report(bars, ints(a.ema), ints(a.sma), a.fib_window, a.horizon)
     except (OSError, ValueError, KeyError) as e:
         print("indicators.py: %s" % e, file=sys.stderr)
         return 2

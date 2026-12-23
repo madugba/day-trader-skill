@@ -45,7 +45,8 @@ at least 3 aligned families, no more than 1 against, and no vetoes.
 Vetoes (any one means no trade, whatever the score): risk gate BLOCK, an
 earnings or high impact event inside the holding window, spread or liquidity
 failure, data stale or unverifiable, daily loss limit used, the setup invalid
-against the plan card rules.
+against the plan card rules, the timeframe alignment gate in
+MULTI_TIMEFRAME.md failing.
 
 ## Step 3: confidence, only from records
 
