@@ -70,11 +70,11 @@ on those weeks (MARKET_STRUCTURE.md).
 | London and New York overlap | 08:00 to 12:00 | 14:00 to 18:00 | Deepest liquidity, best spreads, biggest moves |
 | Late New York, Asia | 12:00 onwards | 18:00 onwards | Thin for EUR/USD: default no trading |
 
-Proposed trade windows in Berlin time: 09:00 to 12:00 and 14:30 to 17:30, flat
-by 18:00 and never across the daily rollover (around 23:00 Berlin, 17:00 ET)
-or the weekend. The forex week opens Sunday about 23:00 Berlin and closes Friday
-about 23:00 Berlin (verify with the broker). Time spent: about six hours a day
-maximum, and the user chooses the windows he can actually watch.
+Decided trade windows (Berlin time): 09:15 to 11:45 and 15:00 to 17:30, flat by
+18:00, Fridays shorter, never across the daily rollover (around 23:00 Berlin,
+17:00 ET) or the weekend. The full schedule, the prep blocks and the reasons are
+in OPERATING_PARAMETERS.md. The forex week opens Sunday about 23:00 Berlin and
+closes Friday about 23:00 Berlin (verify with the broker).
 
 Stand aside 30 minutes before and after Tier 1 events. In Berlin time, typical
 ones: US jobs, CPI and retail data at 14:30; ISM and consumer data at 16:00;
@@ -126,25 +126,26 @@ Practical limits to say out loud:
    in recent years. Ask a German tax adviser (Steuerberater). Claude gives no tax
    advice.
 
-## 5. Risk numbers (PROPOSED, for the user to confirm or change)
+## 5. Risk numbers (confirmed or set under delegation: see OPERATING_PARAMETERS.md)
 
 | parameter | proposal for 500 EUR | in euros |
 | --- | --- | --- |
 | Risk per trade | 0.5% | 2.50 |
 | Hard ceiling per trade | 1% | 5.00 |
-| Max daily loss | 3R (1.5%) | 7.50 |
+| Max daily loss | 3R (1.5%), stop for the day | 7.50 |
+| Daily profit target | +3R (1.5%), stop for the day | 7.50 |
 | Max weekly loss | 6R (3%) | 15.00 |
 | Drawdown pause | 10% below peak | 50.00 |
-| Max trades per day | 2 | |
+| Max trades per day | 2, and 2 losses in a row ends the day | |
 | Max open positions | 1 | |
 | Minimum reward to risk | 2.0, after spread | |
 | Max margin used | 20% of balance | 100 |
 | Lot | 0.01, increase only by plan after review | |
 | Flat by | end of the chosen window, no trade held over rollover or weekend | |
 
-These values live in the user's confirmed profile and config, never in
-this document alone. Until the user confirms them, Claude works in R and
-percentages and uses the above only as proposals. The stock tools'
+The 0.5% and 3R loss limits were confirmed by the user. The other values were
+set by Claude under the user's delegation (OPERATING_PARAMETERS.md), and can be
+tightened freely and loosened only with his written yes. The stock tools'
 `trader/config.json` is USD and share based: for forex the size and the risk
 gate come from `scripts/fxsize.py` and the procedure in
 TRADE_PLAN_WORKFLOW.md and RISK_MANAGEMENT.md (the stock skills do not size

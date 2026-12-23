@@ -71,8 +71,9 @@ based on the trend of the chosen timeframe. On 2026-12-23 he confirmed by
 voice (speech recognition may have misheard: reconfirm in writing before any
 live step) the proposed risk limits, country Germany and time zone
 Europe/Berlin. STATUS stays unconfigured until every item above is filled and
-confirmed, and the broker is still open. Full plan and reasoning:
-`context/FOREX_STARTER_PLAN.md`.
+confirmed, and the broker is still open. The user also delegated the hours, the daily profit stop, the trade cap and the
+review cadence to Claude (2026-12-23, by voice). Full plan and reasoning:
+`context/FOREX_STARTER_PLAN.md` and `context/OPERATING_PARAMETERS.md`.
 
 | item | value | state |
 | --- | --- | --- |
@@ -82,12 +83,13 @@ confirmed, and the broker is still open. Full plan and reasoning:
 | Broker | MT5 demo, broker not chosen | open |
 | Risk per trade | 0.5% (2.50 EUR), ceiling 1% | confirmed by voice |
 | Max daily loss | 3R (7.50 EUR) | confirmed by voice |
-| Max trades per day | 2 | proposed |
+| Daily profit target | +3R (7.50 EUR), stop for the day | set by Claude under delegation |
+| Max trades per day | 2, two losses in a row ends the day | set by Claude under delegation |
 | Drawdown that pauses trading | 10% below peak (50 EUR) | proposed |
 | Max simultaneous positions | 1 | proposed |
 | Country | Germany | stated by the user |
 | Time zone | Europe/Berlin | stated by the user |
-| Hours the user can watch | to be asked | open |
+| Trading hours (Berlin) | 09:15 to 11:45 and 15:00 to 17:30, flat by 18:00, Fridays shorter | set by Claude under delegation, see `context/OPERATING_PARAMETERS.md` |
 
 ## Notes for Claude
 

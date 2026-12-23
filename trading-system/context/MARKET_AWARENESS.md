@@ -67,7 +67,12 @@ broker) over summaries. Add a source and date in `context/KNOWLEDGE_BASE.md`
 when a new fact is added. Never write a number from recall as a fact. Never edit
 the rules from one observation.
 
-## Proposed automation (needs the user's yes, not created)
+## Automation (designed, not active)
+
+The forex briefs now have a ready-to-activate design with Berlin times in
+`OPERATING_PARAMETERS.md`. The table below is the original US-equity sketch.
+
+### Original sketch (needs the user's yes, not created)
 
 | run | what it would do | what it must not do |
 | --- | --- | --- |

@@ -31,7 +31,9 @@ for that exact order, and never from a scheduled task.
 1. `python3 scripts/preflight.py` passes. It checks the user's own limits.
 2. The mode is paper unless the user has enabled live in words, and that is
    logged in `memory/decision_history.md`.
-3. The quote is live and verified under `context/DATA_FRESHNESS.md`
+3. `python3 scripts/daystate.py` returns OK: no daily, weekly, trade-cap or
+   drawdown stop is active (OPERATING_PARAMETERS.md).
+4. The quote is live and verified under `context/DATA_FRESHNESS.md`
    (`python3 scripts/datacheck.py`). A stale, delayed or unverified quote is
    WAIT or NO TRADE, with the reason.
 

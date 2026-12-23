@@ -35,3 +35,10 @@ evidence. Unrecorded changes are a process failure.
 - Why: the user gave capital (500 EUR demo), country Germany, time zone Europe/Berlin and agreed the proposed risk limits (0.5% per trade, 3R daily).
 - Evidence or source: the thread messages of 2026-12-23. Broker still open.
 - Level: 1 (authorization) not changed, 3 (risk parameters) proposed values confirmed.
+
+### 2026-12-23  Operating parameters set by Claude under delegation
+- Changed: added `context/OPERATING_PARAMETERS.md`: trading windows in Berlin time, daily profit target +3R, trade cap 2, two losses in a row ends the day, weekly loss 6R, drawdown pause 10%, review cadence, daily briefs designed but not active. `scripts/daystate.py` applies them. The loss limits (0.5% per trade, 3R daily) were already confirmed by the user.
+- Decided by: Claude, under the user's spoken delegation ("take full ownership", choose hours and the daily maximum loss and profit, supply only the account). Reconfirm in writing before any live step.
+- Why: the user asked for no more questions except the broker account. Defaults are conservative and tighten-only.
+- Evidence or source: the thread messages of 2026-12-23. No limit was loosened. Live money remains the user's explicit switch. No scheduled task was created.
+- Level: 3 (risk parameters). Level 1 authorizations unchanged.
