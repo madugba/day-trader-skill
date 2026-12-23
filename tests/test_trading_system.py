@@ -480,6 +480,14 @@ class KnowledgeLayer(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(TS, "research", "tooling", "LIVE_FEEDS.md")))
         self.assertIn("Header only", read("memory", "README.md"))
 
+    def test_tradingview_research_keeps_terms_and_gates(self):
+        tv = " ".join(read("research", "tooling", "TRADINGVIEW.md").split())
+        for phrase in ("not legal advice", "No webhook, no automation", "Keep raw TradingView data out of files",
+                       "DELAYED", "alert-to-order bot"):
+            self.assertIn(phrase, tv)
+        self.assertIn("TRADINGVIEW.md", read("CLAUDE.md"))
+        self.assertIn("TRADINGVIEW.md", read("context", "DATA_FRESHNESS.md"))
+
     def test_capital_doc_assumes_no_capital(self):
         text = read("context", "CAPITAL_AND_GROWTH.md")
         self.assertIn("Nothing here supplies", text)

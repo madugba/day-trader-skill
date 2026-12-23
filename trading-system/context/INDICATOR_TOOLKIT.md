@@ -52,9 +52,12 @@ the user supplies a screenshot or the data. Rules:
    be confirmed against the data.
 2. Platform parameters differ (Wilder versus simple smoothing, session
    definitions, data feed, timezone). State the settings used.
-3. Where an MCP server exposes platform data (see
+3. For TradingView, the official MCP and the terms limits are in
+   `research/tooling/TRADINGVIEW.md`: use it for personal analysis only, and do
+   not store its data.
+4. Where an MCP server exposes platform data (see
    `research/tooling/TOOL_SHORTLIST.md`), use read-only tools first.
-4. Platform strategy testers are for hypotheses. Apply the backtest hygiene
+5. Platform strategy testers are for hypotheses. Apply the backtest hygiene
    in ANALYSIS_ANY_DATA.md and record in `research/backtesting/`.
 
 ## Checks before trusting a number

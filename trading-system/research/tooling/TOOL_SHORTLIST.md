@@ -38,7 +38,7 @@ projects change, and several are single-maintainer.
 | 4 | Alpha Vantage MCP (official) | Quotes, FX, crypto, indicators, economic series. | free API key | free tier is rate limited, paid tiers exist | Key needed. Check current limits. |
 | 5 | CoinGecko or CoinPaprika MCP | Crypto prices, market data, DEX pools. | remote server or local | free tier, key raises limits | No derivatives or technical analysis. |
 | 6 | FRED or FXMacroData style macro MCPs | Rates, CPI, jobs, central bank series for FX context. | key for FRED | free | Community projects, verify freshness. |
-| 7 | TradingView MCP (public beta on paid plans, per a broker comparison page) | Quotes, screener, news, alerts. Read-only. | account on a paid plan | paid plan | Vendor docs say not to let an AI place broker orders. Use for charts and alerts only. |
+| 7 | TradingView official MCP (public beta, paid plans) | Quotes, OHLCV, screener, news, calendar, alerts, Pine scripts, paper trading | paid plan, connect in the Claude connectors | paid plan | Data is delayed in the beta. Personal use only, no storing data, no alert-to-order links. Full notes in `research/tooling/TRADINGVIEW.md` |
 | 8 | TradingMCP, stockscreen-mcp, AlphaSift (community screeners) | Screens and indicators over Yahoo and CoinGecko data. | local install | free | Single maintainers, unaudited, same delayed free data. Good for filling the VWAP and EMA gap, but test against known values first. |
 
 Marketplace plugins found in the Anthropic directory (not enabled here, not

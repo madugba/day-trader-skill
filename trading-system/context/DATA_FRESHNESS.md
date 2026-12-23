@@ -38,6 +38,12 @@ A trade plan needs a **live, verified quote**. All must hold:
    "market closed", "spread abnormal". Claude does not fill the gap with a
    remembered price or an estimate.
 
+TradingView data (official MCP or the charts) counts as delayed unless the
+response states real-time access for that symbol. Delayed TradingView data
+is analysis only, and is never the quote for a plan or the second source in
+the check. Its terms also forbid storing it: do not write it to files or
+memory (`research/tooling/TRADINGVIEW.md`).
+
 ## How to check
 
 ```

@@ -36,7 +36,7 @@ already read this session only if they have changed.
 | The current starter plan (EUR 500 MT5 demo, forex pairs, lot sizing) | `context/FOREX_STARTER_PLAN.md`, `python3 scripts/fxsize.py` |
 | A market other than US stocks, or order mechanics | `context/MARKET_PLAYBOOKS.md`, `context/ORDER_FLOW_AND_ORDER_TYPES.md` |
 | News, earnings, macro calendar | `context/FUNDAMENTALS_NEWS_MACRO.md` |
-| Which MCP servers, plugins or brokers to use | `research/tooling/TOOL_SHORTLIST.md` |
+| Which MCP servers, plugins or brokers to use | `research/tooling/TOOL_SHORTLIST.md`, `research/tooling/TRADINGVIEW.md` (TradingView, with its terms limits) |
 
 Open the relevant `.claude/skills/trader-*/SKILL.md` before using that skill.
 

@@ -33,7 +33,7 @@ on the vendor's own page. Items marked "not stated" were not on the page read.
 | Alpaca market data | US stocks, options, crypto | Official MCP, REST, WebSocket | Free plan: real-time but IEX only (one exchange, not the full market). Full all-exchange feed on a 99 USD a month plan | Free plan, paid plan as stated | Free: 30 websocket symbols, historical data limited to the latest 15 minutes | Quotes, trades, bars | The natural stock feed for the paper broker. IEX is a partial picture of volume. Forex not covered on the page |
 | Binance public market data | crypto | REST and WebSocket on market-data-only hosts, no key needed | Real-time streams | Free | Rate limits exist: not on the page read | Klines, trades, depth | Best free crypto feed. Cross-check against a second exchange |
 | Yahoo and Stooq (current repo skills) | stocks, some forex | Free endpoints used by the skills | Delayed, unofficial | Free | Informal | Bars | Analysis only, never the quote for a plan |
-| TradingView MCP (paid plans) | multi-asset | MCP, read-only | Per exchange rules | Paid | Not stated | Quotes, screener, alerts | Charts and alerts, not for execution |
+| TradingView official MCP (paid plans) | multi-asset | MCP | Delayed in the beta unless the plan and exchange data say otherwise: the answer's `notice` field says which | Paid, with a daily call limit by plan | 10 to 500 calls a day | Quotes and OHLCV | Analysis and a second look: DELAYED unless the notice says real-time. Terms limits: `research/tooling/TRADINGVIEW.md` |
 
 Not checked this session, worth a look if the above fall short: TraderMade,
 Finnhub, Tiingo, Dukascopy (free tick history), FXCM, Coinbase and Kraken
