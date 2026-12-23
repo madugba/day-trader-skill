@@ -31,7 +31,9 @@ for that exact order, and never from a scheduled task.
 1. `python3 scripts/preflight.py` passes. It checks the user's own limits.
 2. The mode is paper unless the user has enabled live in words, and that is
    logged in `memory/decision_history.md`.
-3. Data is fresh enough for the horizon, with times stated.
+3. The quote is live and verified under `context/DATA_FRESHNESS.md`
+   (`python3 scripts/datacheck.py`). A stale, delayed or unverified quote is
+   WAIT or NO TRADE, with the reason.
 
 If the limits are not set, Claude can still research, rank candidates and
 write a plan in R multiples and percentages. It does not invent dollar size.
@@ -77,6 +79,7 @@ It asks for the limits.
 ```
 Verdict: TRADE / NO TRADE / WAIT FOR TRIGGER
 Market and instrument, mode (paper or live), time and data sources
+Data: source, quote time (UTC), age, freshness check result
 Timeframes: trade / higher / lower. Bias and map. Alignment gate: PASS or FAIL per check
 Pressure evidence (MEASURED / PROXY / NOT AVAILABLE). Projection: range and scenarios
 Confluence vote table, score, vetoes, tracked record line

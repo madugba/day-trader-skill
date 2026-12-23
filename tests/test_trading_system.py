@@ -427,7 +427,7 @@ class KnowledgeLayer(unittest.TestCase):
     DOCS = ("NYSE_DESK_PERSONA", "ORDER_FLOW_AND_ORDER_TYPES", "MARKET_PLAYBOOKS",
             "FUNDAMENTALS_NEWS_MACRO", "ANALYSIS_ANY_DATA", "TRADE_PLAN_WORKFLOW",
             "CAPITAL_AND_GROWTH", "MARKET_AWARENESS", "METHODS_CATALOG",
-            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT", "MULTI_TIMEFRAME", "FOREX_STARTER_PLAN")
+            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT", "MULTI_TIMEFRAME", "FOREX_STARTER_PLAN", "DATA_FRESHNESS")
 
     def test_docs_exist_with_front_matter_and_are_referenced(self):
         claude = read("CLAUDE.md")
@@ -466,9 +466,19 @@ class KnowledgeLayer(unittest.TestCase):
                        "EUR/USD only", "Never raise the risk to fit"):
             self.assertIn(phrase, text)
         profile = " ".join(read("context", "USER_PROFILE.md").split())
-        self.assertIn("(NOT CONFIRMED)", profile)
+        self.assertIn("(partly confirmed)", profile)
+        self.assertIn("reconfirm in writing before any live step", profile)
         self.assertIn("STATUS stays unconfigured", profile)
         self.assertIn("STATUS: unconfigured", read("context", "USER_PROFILE.md"))
+
+    def test_freshness_rule_is_in_the_workflow_and_claude_md(self):
+        wf = " ".join(read("context", "TRADE_PLAN_WORKFLOW.md").split())
+        self.assertIn("DATA_FRESHNESS.md", wf)
+        df = " ".join(read("context", "DATA_FRESHNESS.md").split())
+        for phrase in ("No quote, no plan", "never a plan", "WAIT or NO TRADE"):
+            self.assertIn(phrase, df)
+        self.assertTrue(os.path.isfile(os.path.join(TS, "research", "tooling", "LIVE_FEEDS.md")))
+        self.assertIn("Header only", read("memory", "README.md"))
 
     def test_capital_doc_assumes_no_capital(self):
         text = read("context", "CAPITAL_AND_GROWTH.md")
@@ -612,6 +622,37 @@ class IndicatorsAndScorecard(unittest.TestCase):
         self.assertEqual(fx.main(["--pair", "EURUSD", "--direction", "long", "--balance", "500",
                                   "--risk-pct", "0.5", "--entry", "1.1", "--stop", "1.0970",
                                   "--quote-to-account", "0.909", "--base-to-account", "1"]), 1)
+
+    def test_datacheck_refuses_stale_closed_wide_delayed_and_disagreeing(self):
+        dc = load_script("datacheck.py", "ts_datacheck")
+        T = dc.parse_time
+        now = T("2026-12-23T09:31:12Z")  # a Wednesday
+        base = dict(market="forex", now=now, quote_time=T("2026-12-23T09:31:07Z"), source="mt5-demo",
+                    pair="EURUSD", bid=1.10012, ask=1.10022, typical_spread_pips=0.8)
+
+        def run(**kw):
+            args = dict(base)
+            args.update(kw)
+            return dc.check(**args)[0]
+        self.assertEqual(run(), [])
+        self.assertEqual(run(other_source="oanda", other_mid=1.10019), [])
+        self.assertTrue(any("old" in r for r in run(quote_time=T("2026-12-23T09:30:00Z"))))
+        self.assertTrue(any("future" in r for r in run(quote_time=T("2026-12-23T09:40:00Z"))))
+        self.assertTrue(any("delayed" in r for r in run(delayed=True)))
+        self.assertTrue(any("spread" in r for r in run(ask=1.10062)))
+        self.assertTrue(any("disagree" in r for r in run(other_mid=1.1050)))
+        self.assertTrue(any("typical spread" in r for r in run(typical_spread_pips=None)))
+        self.assertTrue(any("closed" in r for r in run(now=T("2026-12-27T09:31:12Z"),
+                                                       quote_time=T("2026-12-27T09:31:07Z"))))
+        self.assertTrue(any("closed" in r for r in run(now=T("2026-12-25T22:30:12Z"),
+                                                       quote_time=T("2026-12-25T22:30:07Z"))))  # Friday 17:30 ET
+        self.assertFalse(dc.forex_open(T("2026-12-27T21:59:00Z")))  # Sunday 16:59 ET
+        self.assertTrue(dc.forex_open(T("2026-12-27T22:01:00Z")))   # Sunday 17:01 ET
+        with self.assertRaises(ValueError):
+            dc.parse_time("2026-12-23T09:31:07")  # no timezone
+        self.assertEqual(dc.main(["--market", "forex", "--pair", "EURUSD", "--source", "x",
+                                  "--quote-time", "2026-12-23T09:31:07Z", "--now", "2026-12-23T09:31:12Z",
+                                  "--bid", "1.1001", "--ask", "1.1002", "--typical-spread-pips", "0.8"]), 0)
 
     def test_cli_rejects_bad_input(self):
         import tempfile

@@ -28,3 +28,10 @@ evidence. Unrecorded changes are a process failure.
 - Why: a persistent intelligence and discipline layer above the 11 skills.
 - Evidence or source: repository audit, see `context/KNOWLEDGE_BASE.md`.
 - Level: all settings start at safe defaults: paper, no live, manual approval, no options, no margin, no shorts, no automatic execution. USER_PROFILE.md STATUS: unconfigured.
+
+### 2026-12-23  Starter plan inputs recorded (demo only)
+- Changed: `context/USER_PROFILE.md` gains a table of the user's stated values. Nothing else. STATUS stays unconfigured, all authorizations stay no, trading stays demo and manual approval.
+- Decided by: the user, by voice (may be misheard: reconfirm in writing before any live step). Recorded by Claude.
+- Why: the user gave capital (500 EUR demo), country Germany, time zone Europe/Berlin and agreed the proposed risk limits (0.5% per trade, 3R daily).
+- Evidence or source: the thread messages of 2026-12-23. Broker still open.
+- Level: 1 (authorization) not changed, 3 (risk parameters) proposed values confirmed.

@@ -1,0 +1,1 @@
+trade_id,opened_utc,closed_utc,mode,pair,direction,lots,entry,stop,target,exit,exit_reason,spread_pips,swap_eur,commission_eur,pnl_eur,r_multiple,timeframe_aligned,session_berlin,plan_ref,notes

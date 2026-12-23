@@ -19,7 +19,8 @@ deposit in some jurisdictions.
 | --- | --- |
 | Account | MT5 demo, account currency EUR, balance 500 EUR |
 | Pairs, first block | EUR/USD only, until at least 30 demo trades are logged |
-| Second pair, later | GBP/USD or USD/JPY after the first block is reviewed. Not both at once |
+| Second pair, later | USD/JPY after the first block is reviewed (GBP/USD is the alternative). Not both at once |
+| Not now | Gold (XAU/USD) and other volatile products |
 | Style | Intraday to short swing, 15 minute trade timeframe |
 | Direction | Both long and short, trend-aligned only |
 | Positions | One at a time |
@@ -31,11 +32,11 @@ conversion in a EUR account. Why not several: each pair needs its own study of
 spread, session behaviour and news sensitivity. One pair gives a clean track
 record in `memory/method_scorecard.csv` sooner.
 
-Second pair: GBP/USD moves more and has wider spreads, so at 500 EUR the
+Second pair: a separate pair-research pass (from stored pages dated 22 to 23 December, not a live feed, so unverified) also picked EUR/USD first and USD/JPY second. Treat any price level or range quoted from it as unchecked until read from the platform. USD/JPY needs smaller size and care: Japanese authorities have intervened in the past when the yen weakens fast. Gold was left out because its daily range is large compared with a 500 EUR account (that pass quoted about 2.6%, unverified), so even the minimum size risks too much per pip. Christmas week and the New Year have thin liquidity: waiting for normal volume in early January is sensible. GBP/USD moves more and has wider spreads, so at 500 EUR the
 minimum lot risks more per pip (section 4). It is also strongly correlated
 with EUR/USD, so two same-direction trades are one risk, not two. USD/JPY is
-less correlated and driven by yields and risk sentiment, with intervention
-risk from Japanese authorities. Choose after reviewing the first block.
+less correlated with EUR/USD and driven by yields and risk sentiment. Choose
+after reviewing the first block.
 
 ## 2. Timeframes and the trend (not a one-day view)
 
@@ -54,19 +55,33 @@ is refreshed each evening and when a high-impact event changes the picture,
 and it is recorded in `memory/market_observations.md`. A trend is not assumed
 to continue because it did today: it is re-tested at each plan.
 
-## 3. Sessions and news (times are a guide, verify DST)
+## 3. Sessions and news in Berlin time (verify DST)
 
-| session | New York (ET) | Central Europe | use |
+The user is in Germany (time zone Europe/Berlin, CET in winter and CEST in
+summer). Berlin is normally 6 hours ahead of New York. For about three weeks
+in March and one week around late October and early November, the US and EU
+change clocks on different dates and the gap is 5 hours: check the offset
+on those weeks (MARKET_STRUCTURE.md).
+
+| session | New York (ET) | Berlin | use |
 | --- | --- | --- | --- |
 | London open to midday | 03:00 to 07:00 | 09:00 to 13:00 | Main window for EUR/USD trends and range breaks |
+| Lull between sessions | 07:00 to 08:00 | 13:00 to 14:00 | Often quiet: default no new entries |
 | London and New York overlap | 08:00 to 12:00 | 14:00 to 18:00 | Deepest liquidity, best spreads, biggest moves |
 | Late New York, Asia | 12:00 onwards | 18:00 onwards | Thin for EUR/USD: default no trading |
 
-The US and Europe switch daylight saving on different dates, so for some
-weeks the offset is one hour smaller (MARKET_STRUCTURE.md). Use the user's own
-time zone once set. Stand aside 30 minutes before and after Tier 1 events
-(US jobs, CPI, Fed and ECB decisions, FOMC minutes). The spread also widens
-at the daily rollover around 17:00 ET: do not enter then.
+Proposed trade windows in Berlin time: 09:00 to 12:00 and 14:30 to 17:30, flat
+by 18:00 and never across the daily rollover (around 23:00 Berlin, 17:00 ET)
+or the weekend. The forex week opens Sunday about 23:00 Berlin and closes Friday
+about 23:00 Berlin (verify with the broker). Time spent: about six hours a day
+maximum, and the user chooses the windows he can actually watch.
+
+Stand aside 30 minutes before and after Tier 1 events. In Berlin time, typical
+ones: US jobs, CPI and retail data at 14:30; ISM and consumer data at 16:00;
+the Fed decision at 20:00 and its press conference at 20:30 (outside the
+windows); ECB decisions are announced in the early afternoon Berlin time
+(verify the calendar each week). Germany and eurozone data (Ifo, ZEW, PMIs,
+eurozone inflation) move EUR/USD in the morning window.
 
 ## 4. What 500 EUR can do (computed, not guessed)
 
@@ -98,16 +113,18 @@ Practical limits to say out loud:
    swap if a trade crosses rollover. Day trade flat by the end of the window.
 4. **Profits are small in euros.** A 2R winner at 0.5% is about 5 EUR. This is
    a learning account. The aim of the demo is a trustworthy record, not income.
-5. **Leverage rules (EU, per ESMA measures for retail clients, verify with the
-   broker and your country).** Leverage is capped at 30:1 on major currency
+5. **Leverage rules (Germany and the EU, per ESMA measures applied to retail
+   clients, verify with the broker and BaFin).** Leverage is capped at 30:1 on major currency
    pairs, 20:1 on non-major pairs, gold and major indices, down to 2:1 on
    crypto. Brokers must close positions when margin falls to 50% of the
    required margin, and retail accounts have negative balance protection per
    account. These caps do not make a trade safe: the daily loss limit does.
-   If the user is outside the EU or UK, the broker may offer far higher
-   leverage: do not use it. Keep to 30:1 or less in the plan.
-6. **Country.** Which rules and taxes apply depends on the user's residence.
-   Ask. Claude gives no tax advice.
+   A broker licensed outside the EU may offer far higher leverage and weaker
+   protection: do not use one. Keep to 30:1 or less in the plan.
+6. **Germany: tax.** Gains and losses from CFDs and forex are taxed under
+   specific German rules, including limits on offsetting losses that have changed
+   in recent years. Ask a German tax adviser (Steuerberater). Claude gives no tax
+   advice.
 
 ## 5. Risk numbers (PROPOSED, for the user to confirm or change)
 
@@ -137,19 +154,25 @@ lots).
 
 Criteria, in order:
 
-1. Regulated in the user's jurisdiction, with a legal entity that accepts the
-   user's country, negative balance protection, and segregated client funds.
-   Check the regulator's own register. Avoid unregulated offshore brokers and
-   any bonus or "credit" promotions.
+1. Regulated for a German retail client: a BaFin-licensed entity, or an EU
+   or EEA firm passported into Germany (for example under CySEC or another EU
+   regulator), that takes German residents. It must give negative balance
+   protection and keep client funds segregated. Check the firm in BaFin's
+   company database and the ESMA register, and BaFin's warning list for
+   unauthorised providers. Avoid unregulated offshore brokers and any bonus or
+   "credit" promotions (restricted for EU retail clients).
 2. MT5 available with a demo account, EUR account currency, and a
    terminal build that supports the AI and MCP features (see below).
-3. Low EUR/USD spread and clear commission, 0.01 minimum lot, and a lot step
+3. The demo is opened with the same legal entity and server that would hold the
+   live account, because conditions differ between entities.
+4. Low EUR/USD spread and clear commission, 0.01 minimum lot, and a lot step
    of 0.01 or smaller.
-4. Reliable execution, plain withdrawal terms, and demo conditions that
+5. Reliable execution, plain withdrawal terms, and demo conditions that
    match live (same spreads and execution model).
 
 Candidates to compare (all listed by a broker comparison page as offering
-MT5; none has been checked here for regulation, country, demo or MCP use):
+MT5; none has been checked here for BaFin or EU authorisation, whether it
+accepts German clients, demo, or MCP use):
 Pepperstone, IC Markets, FP Markets, Tickmill, OANDA, Admiral Markets. The
 same page lists Pepperstone, IC Markets, FP Markets and others as also
 offering cTrader, which has its own official MCP server: a useful fallback.
@@ -197,7 +220,9 @@ Demo fills are kinder than live ones (no slippage or requotes, sometimes
 better spreads). Expect live results to be worse. If demo is not clearly
 profitable, live will not be.
 
-## 9. Open questions for the user
+## 9. Confirmed and open
 
-Country of residence, broker choice, time zone and hours available, and
-whether the 0.5% risk and 3R daily limit are acceptable.
+Confirmed by the user on 2026-12-23 (spoken, so reconfirm in writing before
+any live step): risk limits of 0.5% per trade and a 3R daily limit, country
+Germany, time zone Europe/Berlin. Open: broker choice (the user will come back
+to it), the hours he can watch, and the trade windows in section 3.
