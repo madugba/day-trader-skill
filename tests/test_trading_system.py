@@ -495,6 +495,14 @@ class KnowledgeLayer(unittest.TestCase):
             self.assertIn(phrase, op)
         self.assertIn("OPERATING_PARAMETERS.md", read("CLAUDE.md"))
 
+    def test_broker_selection_keeps_truthful_residence_and_leverage_independence(self):
+        b = " ".join(read("research", "brokers", "BROKER_SELECTION.md").split())
+        for phrase in ("real country of residence", "Risk limits do not depend on the leverage",
+                       "UNVERIFIED", "Case A: Germany resident", "Case B: Nigeria resident",
+                       "Claude does not open accounts", "Citizenship is not residence"):
+            self.assertIn(phrase, b)
+        self.assertIn("BROKER_SELECTION.md", read("CLAUDE.md"))
+
     def test_capital_doc_assumes_no_capital(self):
         text = read("context", "CAPITAL_AND_GROWTH.md")
         self.assertIn("Nothing here supplies", text)

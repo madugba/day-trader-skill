@@ -171,6 +171,11 @@ Criteria, in order:
 5. Reliable execution, plain withdrawal terms, and demo conditions that
    match live (same spreads and execution model).
 
+The full comparison for a Germany resident and a Nigeria resident, with the
+rules, funding routes and checks, is in `research/brokers/BROKER_SELECTION.md`.
+Accounts are always opened under the holder's real country of residence, and
+the plan's risk limits do not depend on the leverage a broker offers.
+
 Candidates to compare (all listed by a broker comparison page as offering
 MT5; none has been checked here for BaFin or EU authorisation, whether it
 accepts German clients, demo, or MCP use):

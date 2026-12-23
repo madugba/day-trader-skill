@@ -16,6 +16,7 @@ ideas before they are allowed to influence anything above it.
 | `market-regimes/` | notes on regime definitions and how they were labelled |
 | `indicators/` | notes on an indicator: formula, parameters, known limits, tests |
 | `backtesting/` | scripts, data descriptions, and result summaries |
+| `brokers/` | broker comparison and selection (`brokers/BROKER_SELECTION.md`) |
 | `tooling/` | MCP server, plugin and broker research (`tooling/TOOL_SHORTLIST.md`) |
 
 ## Rules
