@@ -62,6 +62,33 @@ turns it off.
 | Tax and regulatory residence | <<SET: Claude does not give tax advice>> |
 | Does the broker apply a pattern day trader rule? | <<SET: sets `pdt_guard`>> |
 
+## Values from the user's own words (partly confirmed)
+
+The user said in conversation: capital about 500 EUR on a demo account first
+(the same amount live later only if the demo results justify it), start with
+one or two forex pairs, MT5 with a broker still to be chosen, day trading
+based on the trend of the chosen timeframe. On 2026-12-23 he confirmed by
+voice (speech recognition may have misheard: reconfirm in writing before any
+live step) the proposed risk limits, country Germany and time zone
+Europe/Berlin. STATUS stays unconfigured until every item above is filled and
+confirmed, and the broker is still open. Full plan and reasoning:
+`context/FOREX_STARTER_PLAN.md`.
+
+| item | value | state |
+| --- | --- | --- |
+| Markets traded | forex, EUR/USD first, USD/JPY later after review, no gold | proposed |
+| Account currency | EUR | proposed |
+| Account size | 500 EUR, demo | stated by the user |
+| Broker | MT5 demo, broker not chosen | open |
+| Risk per trade | 0.5% (2.50 EUR), ceiling 1% | confirmed by voice |
+| Max daily loss | 3R (7.50 EUR) | confirmed by voice |
+| Max trades per day | 2 | proposed |
+| Drawdown that pauses trading | 10% below peak (50 EUR) | proposed |
+| Max simultaneous positions | 1 | proposed |
+| Country | Germany | stated by the user |
+| Time zone | Europe/Berlin | stated by the user |
+| Hours the user can watch | to be asked | open |
+
 ## Notes for Claude
 
 - Ask for missing items in plain words, one short group at a time. Do not

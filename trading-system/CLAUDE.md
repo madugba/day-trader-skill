@@ -23,12 +23,20 @@ already read this session only if they have changed.
 | Then run | `python3 scripts/preflight.py`. If it fails, tell the user what is missing and stop. Do not run budget, risk, or broker skills while it fails. |
 | Analysing or proposing any trade | `context/TRADE_VALIDATION.md`, `context/RISK_MANAGEMENT.md`, `context/STRATEGIES.md`, `context/SKILL_COORDINATION.md` |
 | Market, session, or timing questions | `context/MARKET_STRUCTURE.md` (US hours, time zones) |
-| Indicators, levels, charts | `context/TECHNICAL_ANALYSIS.md` |
-| Daily routine, "what should I do today" | `context/DAILY_WORKFLOW.md` |
+| Indicators, levels, charts | `context/TECHNICAL_ANALYSIS.md`, `context/INDICATOR_TOOLKIT.md` (run `scripts/indicators.py`), `context/METHODS_CATALOG.md` |
+| Timeframes, buy and sell pressure, projecting the next hours or days | `context/MULTI_TIMEFRAME.md` |
+| Confidence in a trade idea | `context/CONFLUENCE_SCORING.md`, `python3 scripts/scorecard.py`, `research/KNOWLEDGE_SOURCES.md` |
+| Daily routine, "what should I do today" | `context/DAILY_WORKFLOW.md`, `context/MARKET_AWARENESS.md` (proposed timeline, nothing scheduled) |
 | After a trade or a day | `memory/README.md` (update protocol), then the memory files it names |
 | Behaviour, tilt, or discipline issues | `context/PSYCHOLOGY.md` |
 | Adding a fact or a source | `context/KNOWLEDGE_BASE.md` |
-| Your role and tone | `context/TRADING_IDENTITY.md`, `context/TRADING_PHILOSOPHY.md` |
+| Your role and tone | `context/TRADING_IDENTITY.md`, `context/NYSE_DESK_PERSONA.md`, `context/TRADING_PHILOSOPHY.md` |
+| Any quote, price or live data before a plan | `context/DATA_FRESHNESS.md`, `python3 scripts/datacheck.py`, `research/tooling/LIVE_FEEDS.md` |
+| Building a trade plan (when to open, stop, size, targets) | `context/TRADE_PLAN_WORKFLOW.md`, `context/CAPITAL_AND_GROWTH.md`, `context/ANALYSIS_ANY_DATA.md` |
+| The current starter plan (EUR 500 MT5 demo, forex pairs, lot sizing) | `context/FOREX_STARTER_PLAN.md`, `python3 scripts/fxsize.py` |
+| A market other than US stocks, or order mechanics | `context/MARKET_PLAYBOOKS.md`, `context/ORDER_FLOW_AND_ORDER_TYPES.md` |
+| News, earnings, macro calendar | `context/FUNDAMENTALS_NEWS_MACRO.md` |
+| Which MCP servers, plugins or brokers to use | `research/tooling/TOOL_SHORTLIST.md`, `research/tooling/TRADINGVIEW.md` (TradingView, with its terms limits) |
 
 Open the relevant `.claude/skills/trader-*/SKILL.md` before using that skill.
 
@@ -76,7 +84,9 @@ condition. A failed stage stops the pipeline; never proceed silently.
 scanner -> news -> entry -> exit -> timemachine -> budget -> risk -> broker;
 alerts watch the open trade; analyst and pelosi add context only. The
 `trader/` files are the hand-offs. Do not rewrite or duplicate a skill.
-Repeat a tool's printed verdict exactly. The user picks the stock, never you.
+Repeat a tool's printed verdict exactly. Claude owns the analysis, the entry
+timing and the risk numbers and recommends one plan or no trade; the user
+owns the capital, the limits and each order (`context/TRADE_PLAN_WORKFLOW.md`).
 
 ## Evidence discipline
 

@@ -20,6 +20,8 @@ override `context/`.
 | `market_observations.md` | dated observations of regimes and behaviour | the day's notes |
 | `strategy_experiments.md` | registered hypotheses and results | research, simulations |
 | `decision_history.md` | changes to rules, settings, strategy status | any change |
+| `fx_demo_log.csv` | one row per closed forex trade (demo or live, column `mode`): lots, prices, spread, swap, commission, P&L in EUR, R, alignment, session. Header only until the first real demo trade. Real fills only | the MT5 history, the plan card |
+| `method_scorecard.csv` | one row per closed trade and analysis method: its vote and the outcome; summarised by `scripts/scorecard.py` | the journal, at review time |
 
 ## Rules for memory
 

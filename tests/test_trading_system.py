@@ -8,6 +8,7 @@ script's refusals, and that setup.sh never overwrites existing data.
 import importlib.util
 import json
 import os
+import sys
 import re
 import shutil
 import subprocess
@@ -31,6 +32,15 @@ SKILLS = ["trader-scanner", "trader-news", "trader-entry", "trader-exit", "trade
 def read(*parts):
     with open(os.path.join(TS, *parts), encoding="utf-8") as fh:
         return fh.read()
+
+
+def load_script(name, modname):
+    path = os.path.join(TS, "scripts", name)
+    spec = importlib.util.spec_from_file_location(modname, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[modname] = mod
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def load_preflight():
@@ -411,6 +421,268 @@ class Setup(unittest.TestCase):
         src = read("scripts", "setup.sh")
         code = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith("#"))
         self.assertNotRegex(code, r"\brm\b|\bunlink\b|curl|wget|ALPACA|place_stock_order")
+
+
+class KnowledgeLayer(unittest.TestCase):
+    DOCS = ("NYSE_DESK_PERSONA", "ORDER_FLOW_AND_ORDER_TYPES", "MARKET_PLAYBOOKS",
+            "FUNDAMENTALS_NEWS_MACRO", "ANALYSIS_ANY_DATA", "TRADE_PLAN_WORKFLOW",
+            "CAPITAL_AND_GROWTH", "MARKET_AWARENESS", "METHODS_CATALOG",
+            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT", "MULTI_TIMEFRAME", "FOREX_STARTER_PLAN", "DATA_FRESHNESS")
+
+    def test_docs_exist_with_front_matter_and_are_referenced(self):
+        claude = read("CLAUDE.md")
+        for name in self.DOCS:
+            text = read("context", name + ".md")
+            self.assertTrue(text.startswith("---\nname: " + name), name)
+            self.assertLess(len(text), 24000, name)
+            self.assertIn("context/%s.md" % name, claude, name)
+        self.assertTrue(os.path.isfile(os.path.join(TS, "research", "tooling", "TOOL_SHORTLIST.md")))
+        self.assertIn("research/tooling/TOOL_SHORTLIST.md", claude)
+        self.assertIn("research/KNOWLEDGE_SOURCES.md", claude)
+        self.assertTrue(os.path.isfile(os.path.join(TS, "research", "KNOWLEDGE_SOURCES.md")))
+
+    def test_playbooks_cover_each_market(self):
+        text = read("context", "MARKET_PLAYBOOKS.md")
+        for word in ("US equities", "Forex", "Crypto", "Futures", "Options"):
+            self.assertIn(word, text)
+
+    def test_ownership_keeps_the_approval_gates(self):
+        text = " ".join(read("context", "TRADE_PLAN_WORKFLOW.md").split())
+        self.assertIn("without the user's yes", text)
+        self.assertIn("never from a scheduled task", text)
+        self.assertIn("paper unless the user has enabled live", text)
+        self.assertIn("does not invent dollar size", text)
+
+    def test_plan_requires_timeframe_alignment(self):
+        wf = " ".join(read("context", "TRADE_PLAN_WORKFLOW.md").split())
+        self.assertIn("alignment gate", wf)
+        mtf = " ".join(read("context", "MULTI_TIMEFRAME.md").split())
+        for word in ("MEASURED", "PROXY", "NOT AVAILABLE", "WAIT or NO TRADE", "not a forecast"):
+            self.assertIn(word, mtf)
+
+    def test_forex_plan_is_a_proposal_on_demo_with_manual_approval(self):
+        text = " ".join(read("context", "FOREX_STARTER_PLAN.md").split())
+        for phrase in ("PROPOSAL for the user to confirm", "Demo account only", "Manual approval of every order",
+                       "EUR/USD only", "Never raise the risk to fit"):
+            self.assertIn(phrase, text)
+        profile = " ".join(read("context", "USER_PROFILE.md").split())
+        self.assertIn("(partly confirmed)", profile)
+        self.assertIn("reconfirm in writing before any live step", profile)
+        self.assertIn("STATUS stays unconfigured", profile)
+        self.assertIn("STATUS: unconfigured", read("context", "USER_PROFILE.md"))
+
+    def test_freshness_rule_is_in_the_workflow_and_claude_md(self):
+        wf = " ".join(read("context", "TRADE_PLAN_WORKFLOW.md").split())
+        self.assertIn("DATA_FRESHNESS.md", wf)
+        df = " ".join(read("context", "DATA_FRESHNESS.md").split())
+        for phrase in ("No quote, no plan", "never a plan", "WAIT or NO TRADE"):
+            self.assertIn(phrase, df)
+        self.assertTrue(os.path.isfile(os.path.join(TS, "research", "tooling", "LIVE_FEEDS.md")))
+        self.assertIn("Header only", read("memory", "README.md"))
+
+    def test_tradingview_research_keeps_terms_and_gates(self):
+        tv = " ".join(read("research", "tooling", "TRADINGVIEW.md").split())
+        for phrase in ("not legal advice", "No webhook, no automation", "Keep raw TradingView data out of files",
+                       "DELAYED", "alert-to-order bot"):
+            self.assertIn(phrase, tv)
+        self.assertIn("TRADINGVIEW.md", read("CLAUDE.md"))
+        self.assertIn("TRADINGVIEW.md", read("context", "DATA_FRESHNESS.md"))
+
+    def test_capital_doc_assumes_no_capital(self):
+        text = read("context", "CAPITAL_AND_GROWTH.md")
+        self.assertIn("Nothing here supplies", text)
+        self.assertIn("not the user's", text)
+
+    def test_awareness_routine_is_only_a_proposal(self):
+        text = read("context", "MARKET_AWARENESS.md")
+        self.assertIn("nothing is scheduled", text)
+        self.assertIn("Until a yes, none exist", text)
+
+
+class IndicatorsAndScorecard(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ind = load_script("indicators.py", "ts_indicators")
+        cls.sc = load_script("scorecard.py", "ts_scorecard")
+
+    def close(self, a, b, tol=1e-9):
+        self.assertIsNotNone(a)
+        self.assertAlmostEqual(a, b, delta=tol)
+
+    def test_ema_and_sma_on_a_line(self):
+        xs = [float(i) for i in range(1, 11)]
+        self.assertEqual(self.ind.sma(xs, 3)[2], 2.0)
+        e = self.ind.ema(xs, 3)
+        self.assertIsNone(e[1])
+        self.close(e[2], 2.0)
+        self.close(e[3], 3.0)   # alpha 0.5: 0.5*4 + 0.5*2
+        self.close(e[-1], 9.0)  # a line lags by (n-1)/2 = 1
+
+    def test_rsi_extremes_and_flat(self):
+        up = [float(i) for i in range(30)]
+        self.close(self.ind.rsi(up)[-1], 100.0)
+        down = [30.0 - i for i in range(30)]
+        self.close(self.ind.rsi(down)[-1], 0.0)
+        self.close(self.ind.rsi([5.0] * 30)[-1], 50.0)
+        self.assertIsNone(self.ind.rsi([1.0] * 5)[-1])
+
+    def test_macd_of_a_constant_is_zero(self):
+        line, sig, hist = self.ind.macd([10.0] * 60)
+        self.close(line[-1], 0.0)
+        self.close(sig[-1], 0.0)
+        self.close(hist[-1], 0.0)
+
+    def test_atr_of_constant_range(self):
+        h, l, c = [11.0] * 30, [9.0] * 30, [10.0] * 30
+        self.close(self.ind.atr(h, l, c)[-1], 2.0)
+
+    def test_vwap_by_hand_and_reset(self):
+        h, l, c, v = [10, 12], [8, 10], [9, 11], [100, 300]
+        out = self.ind.vwap(h, l, c, v)
+        self.close(out[0], 9.0)
+        self.close(out[1], (9.0 * 100 + 11.0 * 300) / 400)
+        reset = self.ind.vwap(h, l, c, v, ["d1", "d2"])
+        self.close(reset[1], 11.0)
+
+    def test_bollinger_of_constant_collapses(self):
+        mid, up, lo = self.ind.bollinger([4.0] * 25)
+        self.close(mid[-1], 4.0)
+        self.close(up[-1], 4.0)
+        self.close(lo[-1], 4.0)
+
+    def test_fibonacci_levels(self):
+        f = self.ind.fibonacci(100.0, 200.0, "up")
+        self.close(f["retracements"][0.618], 138.2)
+        self.close(f["retracements"][0.5], 150.0)
+        self.close(f["extensions"][1.618], 261.8)
+        d = self.ind.fibonacci(100.0, 200.0, "down")
+        self.close(d["retracements"][0.618], 161.8)
+        self.close(d["extensions"][1.272], 72.8)
+        with self.assertRaises(ValueError):
+            self.ind.fibonacci(200.0, 100.0, "up")
+
+    def test_pivots_and_ichimoku(self):
+        p = self.ind.pivots(110.0, 90.0, 100.0)
+        self.close(p["P"], 100.0)
+        self.close(p["R1"], 110.0)
+        self.close(p["S1"], 90.0)
+        h = [float(10 + i) for i in range(60)]
+        l = [float(i) for i in range(60)]
+        ich = self.ind.ichimoku(h, l, h)
+        self.close(ich["tenkan"], (max(h[-9:]) + min(l[-9:])) / 2)
+        self.assertIsNotNone(ich["senkou_b"])
+
+    def test_volume_profile_point_of_control(self):
+        h = [10.5, 10.5, 20.5]
+        l = [9.5, 9.5, 19.5]
+        c = [10.0, 10.0, 20.0]
+        vp = self.ind.volume_profile(h, l, c, [100, 100, 10], bins=10)
+        self.assertLess(vp["poc"], 12)
+        self.assertLessEqual(vp["value_area_low"], vp["poc"])
+
+    def test_pressure_resample_and_range(self):
+        # a bar closing on its high with volume is buying pressure by proxy
+        p = self.ind.pressure([10.0], [11.0], [9.0], [11.0], [100.0])
+        self.close(p["clv_delta"], 100.0)
+        self.close(p["tick_delta"], 100.0)
+        q = self.ind.pressure([10.0], [11.0], [9.0], [9.0], [100.0])
+        self.close(q["clv_delta"], -100.0)
+        self.assertIn("proxy", p["kind"])
+        bars = {"time": list("abcdefg"), "open": [1, 2, 3, 4, 5, 6, 7], "high": [2, 3, 4, 5, 6, 7, 8],
+                "low": [0, 1, 2, 3, 4, 5, 6], "close": [1, 2, 3, 4, 5, 6, 7], "volume": [1] * 7}
+        r = self.ind.resample(bars, 3)
+        self.assertEqual(len(r["close"]), 2)  # the trailing partial group is dropped
+        self.assertEqual((r["open"][0], r["high"][0], r["low"][0], r["close"][0], r["volume"][0]), (1, 4, 0, 3, 3))
+        self.assertEqual((r["open"][1], r["close"][1]), (4, 6))
+        self.assertIsNone(self.ind.expected_range([1.0, 1.0], 4))
+        e = self.ind.expected_range([100.0, 101.0, 100.0, 101.0, 100.0], 4)
+        self.assertLess(e["low"], 100.0)
+        self.assertGreater(e["high"], 100.0)
+        self.close(e["high"] - 100.0, 100.0 - e["low"])
+
+    def test_fxsize_lots_refusals_and_margin(self):
+        fx = load_script("fxsize.py", "ts_fxsize")
+        ok = fx.size("EURUSD", "long", 500, 1.1000, 1.0975, 1 / 1.1, 1, risk_pct=0.5,
+                     target=1.1050, spread_pips=0.8)
+        self.assertEqual(ok["verdict"], "OK")
+        self.assertEqual(ok["lots"], 0.01)
+        self.close(ok["stop_pips"], 25.0, 1e-6)
+        self.assertLessEqual(ok["real_risk"], ok["allowed_risk"])
+        self.assertEqual(ok["reward_to_risk"], 2.0)
+        self.assertLess(ok["reward_to_risk_after_spread"], 2.0)
+        self.close(ok["margin_required"], 1000 / 30.0, 0.01)
+        # 30 pips at 0.5% of 500: the minimum lot risks more than allowed
+        no = fx.size("EURUSD", "long", 500, 1.1000, 1.0970, 1 / 1.1, 1, risk_pct=0.5)
+        self.assertEqual(no["verdict"], "REFUSE")
+        self.assertEqual(no["lots"], 0.0)
+        # a bigger account sizes in steps, rounded down
+        big = fx.size("EURUSD", "short", 10000, 1.1000, 1.1025, 1 / 1.1, 1, risk_pct=0.5)
+        self.assertEqual(big["lots"], 0.22)
+        self.assertLessEqual(big["real_risk"], big["allowed_risk"])
+        # JPY pairs use a 0.01 pip
+        jp = fx.size("USDJPY", "long", 10000, 150.00, 149.50, 1 / 150.0, 1 / 1.1 * 1.0, risk_pct=0.5)
+        self.close(jp["stop_pips"], 50.0, 1e-6)
+        for bad in (dict(entry=1.1, stop=1.2), dict(entry=1.1, stop=0), dict(entry=float("nan"), stop=1.0)):
+            with self.assertRaises(ValueError):
+                fx.size("EURUSD", "long", 500, bad["entry"], bad["stop"], 0.9, 1, risk_pct=0.5)
+        with self.assertRaises(ValueError):
+            fx.size("EURUSD", "long", 500, 1.1, 1.09, 0.9, 1)  # no risk given
+        self.assertEqual(fx.main(["--pair", "EURUSD", "--direction", "long", "--balance", "500",
+                                  "--risk-pct", "0.5", "--entry", "1.1", "--stop", "1.0970",
+                                  "--quote-to-account", "0.909", "--base-to-account", "1"]), 1)
+
+    def test_datacheck_refuses_stale_closed_wide_delayed_and_disagreeing(self):
+        dc = load_script("datacheck.py", "ts_datacheck")
+        T = dc.parse_time
+        now = T("2026-12-23T09:31:12Z")  # a Wednesday
+        base = dict(market="forex", now=now, quote_time=T("2026-12-23T09:31:07Z"), source="mt5-demo",
+                    pair="EURUSD", bid=1.10012, ask=1.10022, typical_spread_pips=0.8)
+
+        def run(**kw):
+            args = dict(base)
+            args.update(kw)
+            return dc.check(**args)[0]
+        self.assertEqual(run(), [])
+        self.assertEqual(run(other_source="oanda", other_mid=1.10019), [])
+        self.assertTrue(any("old" in r for r in run(quote_time=T("2026-12-23T09:30:00Z"))))
+        self.assertTrue(any("future" in r for r in run(quote_time=T("2026-12-23T09:40:00Z"))))
+        self.assertTrue(any("delayed" in r for r in run(delayed=True)))
+        self.assertTrue(any("spread" in r for r in run(ask=1.10062)))
+        self.assertTrue(any("disagree" in r for r in run(other_mid=1.1050)))
+        self.assertTrue(any("typical spread" in r for r in run(typical_spread_pips=None)))
+        self.assertTrue(any("closed" in r for r in run(now=T("2026-12-27T09:31:12Z"),
+                                                       quote_time=T("2026-12-27T09:31:07Z"))))
+        self.assertTrue(any("closed" in r for r in run(now=T("2026-12-25T22:30:12Z"),
+                                                       quote_time=T("2026-12-25T22:30:07Z"))))  # Friday 17:30 ET
+        self.assertFalse(dc.forex_open(T("2026-12-27T21:59:00Z")))  # Sunday 16:59 ET
+        self.assertTrue(dc.forex_open(T("2026-12-27T22:01:00Z")))   # Sunday 17:01 ET
+        with self.assertRaises(ValueError):
+            dc.parse_time("2026-12-23T09:31:07")  # no timezone
+        self.assertEqual(dc.main(["--market", "forex", "--pair", "EURUSD", "--source", "x",
+                                  "--quote-time", "2026-12-23T09:31:07Z", "--now", "2026-12-23T09:31:12Z",
+                                  "--bid", "1.1001", "--ask", "1.1002", "--typical-spread-pips", "0.8"]), 0)
+
+    def test_cli_rejects_bad_input(self):
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as fh:
+            fh.write("time,open,high,low,close,volume\n2026-12-22T09:30,1,0,2,1,5\n")
+        try:
+            self.assertEqual(self.ind.main([fh.name]), 2)
+        finally:
+            os.unlink(fh.name)
+
+    def test_wilson_and_status_labels(self):
+        lo, hi = self.sc.wilson(5, 10)
+        self.assertLess(lo, 0.5)
+        self.assertGreater(hi, 0.5)
+        rows = [{"mode": "paper", "method": "vwap", "vote": "aligned", "outcome": "win", "r": 1.0}] * 3
+        s = self.sc.summarize(rows)
+        self.assertEqual(s[0]["status"], "too few to conclude")
+        self.close(s[0]["hit_rate"], 1.0)
+
+    def test_shipped_scorecard_is_empty_and_valid(self):
+        self.assertEqual(self.sc.load(self.sc.DEFAULT), [])
+        self.assertEqual(self.sc.main([]), 0)
 
 
 if __name__ == "__main__":
