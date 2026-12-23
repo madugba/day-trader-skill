@@ -40,7 +40,8 @@ class Repo(unittest.TestCase):
 
     def test_root_matches_the_reel(self):
         root = sorted(d for d in os.listdir(ROOT) if not d.startswith(".git"))
-        self.assertEqual(root, sorted([".claude-plugin", "LICENSE", "README.md", "tests"] + SKILLS))
+        # trading-system/ is the optional central-context layer above the skills (adds no skill); .claude/skills holds symlinks to the 11 skills
+        self.assertEqual(root, sorted([".claude", ".claude-plugin", "LICENSE", "README.md", "tests", "trading-system"] + SKILLS))
 
     def test_frontmatter_name_and_description(self):
         for s in SKILLS:
