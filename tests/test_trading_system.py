@@ -427,7 +427,7 @@ class KnowledgeLayer(unittest.TestCase):
     DOCS = ("NYSE_DESK_PERSONA", "ORDER_FLOW_AND_ORDER_TYPES", "MARKET_PLAYBOOKS",
             "FUNDAMENTALS_NEWS_MACRO", "ANALYSIS_ANY_DATA", "TRADE_PLAN_WORKFLOW",
             "CAPITAL_AND_GROWTH", "MARKET_AWARENESS", "METHODS_CATALOG",
-            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT", "MULTI_TIMEFRAME")
+            "CONFLUENCE_SCORING", "INDICATOR_TOOLKIT", "MULTI_TIMEFRAME", "FOREX_STARTER_PLAN")
 
     def test_docs_exist_with_front_matter_and_are_referenced(self):
         claude = read("CLAUDE.md")
@@ -459,6 +459,16 @@ class KnowledgeLayer(unittest.TestCase):
         mtf = " ".join(read("context", "MULTI_TIMEFRAME.md").split())
         for word in ("MEASURED", "PROXY", "NOT AVAILABLE", "WAIT or NO TRADE", "not a forecast"):
             self.assertIn(word, mtf)
+
+    def test_forex_plan_is_a_proposal_on_demo_with_manual_approval(self):
+        text = " ".join(read("context", "FOREX_STARTER_PLAN.md").split())
+        for phrase in ("PROPOSAL for the user to confirm", "Demo account only", "Manual approval of every order",
+                       "EUR/USD only", "Never raise the risk to fit"):
+            self.assertIn(phrase, text)
+        profile = " ".join(read("context", "USER_PROFILE.md").split())
+        self.assertIn("(NOT CONFIRMED)", profile)
+        self.assertIn("STATUS stays unconfigured", profile)
+        self.assertIn("STATUS: unconfigured", read("context", "USER_PROFILE.md"))
 
     def test_capital_doc_assumes_no_capital(self):
         text = read("context", "CAPITAL_AND_GROWTH.md")
@@ -571,6 +581,37 @@ class IndicatorsAndScorecard(unittest.TestCase):
         self.assertLess(e["low"], 100.0)
         self.assertGreater(e["high"], 100.0)
         self.close(e["high"] - 100.0, 100.0 - e["low"])
+
+    def test_fxsize_lots_refusals_and_margin(self):
+        fx = load_script("fxsize.py", "ts_fxsize")
+        ok = fx.size("EURUSD", "long", 500, 1.1000, 1.0975, 1 / 1.1, 1, risk_pct=0.5,
+                     target=1.1050, spread_pips=0.8)
+        self.assertEqual(ok["verdict"], "OK")
+        self.assertEqual(ok["lots"], 0.01)
+        self.close(ok["stop_pips"], 25.0, 1e-6)
+        self.assertLessEqual(ok["real_risk"], ok["allowed_risk"])
+        self.assertEqual(ok["reward_to_risk"], 2.0)
+        self.assertLess(ok["reward_to_risk_after_spread"], 2.0)
+        self.close(ok["margin_required"], 1000 / 30.0, 0.01)
+        # 30 pips at 0.5% of 500: the minimum lot risks more than allowed
+        no = fx.size("EURUSD", "long", 500, 1.1000, 1.0970, 1 / 1.1, 1, risk_pct=0.5)
+        self.assertEqual(no["verdict"], "REFUSE")
+        self.assertEqual(no["lots"], 0.0)
+        # a bigger account sizes in steps, rounded down
+        big = fx.size("EURUSD", "short", 10000, 1.1000, 1.1025, 1 / 1.1, 1, risk_pct=0.5)
+        self.assertEqual(big["lots"], 0.22)
+        self.assertLessEqual(big["real_risk"], big["allowed_risk"])
+        # JPY pairs use a 0.01 pip
+        jp = fx.size("USDJPY", "long", 10000, 150.00, 149.50, 1 / 150.0, 1 / 1.1 * 1.0, risk_pct=0.5)
+        self.close(jp["stop_pips"], 50.0, 1e-6)
+        for bad in (dict(entry=1.1, stop=1.2), dict(entry=1.1, stop=0), dict(entry=float("nan"), stop=1.0)):
+            with self.assertRaises(ValueError):
+                fx.size("EURUSD", "long", 500, bad["entry"], bad["stop"], 0.9, 1, risk_pct=0.5)
+        with self.assertRaises(ValueError):
+            fx.size("EURUSD", "long", 500, 1.1, 1.09, 0.9, 1)  # no risk given
+        self.assertEqual(fx.main(["--pair", "EURUSD", "--direction", "long", "--balance", "500",
+                                  "--risk-pct", "0.5", "--entry", "1.1", "--stop", "1.0970",
+                                  "--quote-to-account", "0.909", "--base-to-account", "1"]), 1)
 
     def test_cli_rejects_bad_input(self):
         import tempfile

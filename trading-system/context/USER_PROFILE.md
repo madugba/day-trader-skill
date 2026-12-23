@@ -62,6 +62,28 @@ turns it off.
 | Tax and regulatory residence | <<SET: Claude does not give tax advice>> |
 | Does the broker apply a pattern day trader rule? | <<SET: sets `pdt_guard`>> |
 
+## Proposed values from the user's own words (NOT CONFIRMED)
+
+The user said in conversation: capital about 500 EUR on a demo account first
+(the same amount live later only if the demo results justify it), start with
+one or two forex pairs, MT5 with a broker still to be chosen, day trading
+based on the trend of the chosen timeframe. Nothing below is confirmed until
+the user says so, and STATUS stays unconfigured until then. Full proposal and
+reasoning: `context/FOREX_STARTER_PLAN.md`.
+
+| item | proposal |
+| --- | --- |
+| Markets traded | forex, EUR/USD first (second pair after review) |
+| Account currency | EUR |
+| Account size | 500 EUR, demo |
+| Broker | MT5 demo, broker to be chosen by the user |
+| Risk per trade | 0.5% (2.50 EUR), ceiling 1% |
+| Max daily loss | 3R (7.50 EUR) |
+| Max trades per day | 2 |
+| Drawdown that pauses trading | 10% below peak (50 EUR) |
+| Max simultaneous positions | 1 |
+| Time zone, hours, country | still to be asked |
+
 ## Notes for Claude
 
 - Ask for missing items in plain words, one short group at a time. Do not
